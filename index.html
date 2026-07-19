@@ -104,7 +104,7 @@
     <div class="studio-shell w-full flex flex-col space-y-10 z-10">
         
         <!-- Header -->
-        <div class="text-center space-y-3">
+        <div id="app-header" class="text-center space-y-3">
             <span class="text-xs tracking-[0.3em] text-emerald-500 uppercase font-semibold">PineDesign Studios</span>
             <h1 class="text-4xl font-light tracking-wide text-stone-100">Create a guided meditation that sounds like you</h1>
             <p class="text-sm text-stone-400 font-light max-w-md mx-auto">
@@ -180,8 +180,8 @@
             </button>
 
             <!-- Auto-Drift Mode Button -->
-            <button id="drift-btn" class="w-full sm:w-auto px-8 py-4 rounded-full border border-emerald-500/30 bg-emerald-950/20 text-emerald-400 font-medium tracking-wide flex items-center justify-center gap-3 transition-all duration-300 hover:bg-emerald-950/40 hover:border-emerald-500/50">
-                <svg class="w-5 h-5 fill-none stroke-current" stroke-width="2" viewBox="0 0 24 24">
+            <button id="drift-btn" class="px-5 py-2.5 rounded-full border border-emerald-500/30 bg-emerald-950/20 text-emerald-400 text-sm font-medium tracking-wide flex items-center justify-center gap-2 transition-all duration-300 hover:bg-emerald-950/40 hover:border-emerald-500/50">
+                <svg class="w-4 h-4 fill-none stroke-current" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 12c0-1.232-.046-2.453-.138-3.662a4.006 4.006 0 00-3.7-3.7 48.656 48.656 0 00-7.324 0 4.006 4.006 0 00-3.7 3.7c-.017.22-.032.441-.046.662M19.5 12l3-3m-3 3l-3-3M4.5 12l-3 3m3-3l3 3m1.5-6.662a48.524 48.524 0 017.324 0M5.138 15.662a4.006 4.006 0 003.7 3.7 48.656 48.656 0 007.324 0 4.006 4.006 0 003.7-3.7m-14.648 0l-3-3m3 3l3-3" />
                 </svg>
                 <span id="drift-btn-text">Enable Auto-Drift</span>
@@ -191,9 +191,9 @@
 
         <!-- Surrender & Shuffle -->
         <div id="studio-shuffle" class="flex justify-center -mt-4">
-            <button id="shuffle-btn" class="px-7 py-3 rounded-full bg-gradient-to-r from-emerald-600/80 to-teal-600/80 hover:from-emerald-500 hover:to-teal-500 text-white font-medium tracking-wide flex items-center justify-center gap-2.5 shadow-lg transition-all duration-300 hover:scale-105 active:scale-95">
-                <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg>
-                <span>Surrender &amp; Shuffle</span>
+            <button id="shuffle-btn" class="px-5 py-2.5 rounded-full border border-emerald-500/30 bg-emerald-950/20 text-emerald-400 text-sm font-medium tracking-wide flex items-center justify-center gap-2 transition-all duration-300 hover:bg-emerald-950/40 hover:border-emerald-500/50" title="Randomize every unlocked layer and start playing">
+                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg>
+                <span>Shuffle all sounds</span>
             </button>
         </div>
 
@@ -203,12 +203,10 @@
             <!-- SLOT 0: Customizable Synth Pad -->
             <div id="card-synth" class="slot-card rounded-2xl p-6 flex flex-col justify-between space-y-4 slot-active">
                 <div>
-                    <div class="flex justify-between items-start">
-                        <span class="text-[10px] tracking-widest text-emerald-400 uppercase font-bold">Background Pad</span>
+                    <div class="flex justify-between items-center mb-3">
+                        <h3 class="text-lg font-normal text-stone-200">Background Pad</h3>
                         <span id="tuning-label" class="text-xs text-stone-500">432Hz</span>
                     </div>
-                    <h3 class="text-lg font-normal text-stone-200 mt-2">Warm Background Pad</h3>
-                    <p class="text-xs text-stone-400 font-light mt-1 mb-3">Generates procedural background pads in real-time to bind your soundstage together.</p>
 
                     <!-- Synth Control Inputs -->
                     <div class="grid grid-cols-1 gap-2 mt-2">
@@ -255,23 +253,19 @@
             <!-- SLOT 1: Grounding Layer -->
             <div id="card-1" class="slot-card rounded-2xl p-6 flex flex-col justify-between space-y-4">
                 <div>
-                    <div class="flex justify-between items-start">
-                        <span class="text-[10px] tracking-widest text-emerald-400 uppercase font-medium">Slot A: Grounding</span>
+                    <div class="flex justify-between items-center mb-3">
+                        <h3 class="text-lg font-normal text-stone-200">Nature Loop</h3>
                         <div class="flex items-center gap-2">
-                            <button id="lock-1" class="text-stone-600 hover:text-emerald-400 transition-colors text-xs leading-none" title="Lock this layer so Shuffle keeps it">🔓</button>
+                            <button id="lock-1" class="text-stone-600 hover:text-emerald-400 transition-colors text-xs leading-none" title="Lock this layer so Shuffle keeps it" aria-label="Lock this layer so Shuffle keeps it">🔓</button>
                             <span id="status-1" class="text-[10px] text-stone-500">Empty</span>
                         </div>
                     </div>
-                    <h3 class="text-lg font-normal text-stone-200 mt-2">Nature Loop</h3>
-                    <p class="text-xs text-stone-400 font-light mt-1 mb-3">Choose from your library or drop your own loop:</p>
-                    
+
                     <!-- Sound Library Dropdown -->
                     <select id="library-select-1" class="hidden">
                         <option value="">[ Select Grounding Sound... ]</option>
                     </select>
                     <div id="library-list-1" class="lib-list"></div>
-
-                    <span class="text-[10px] text-stone-500 block text-center mb-1">- or import local file -</span>
 
                     <!-- File Input -->
                     <label class="block border border-dashed border-stone-700 hover:border-emerald-500/40 rounded-xl p-2.5 text-center cursor-pointer transition-colors duration-300">
@@ -291,23 +285,19 @@
             <!-- SLOT 2: Ambient Layer (Texture) -->
             <div id="card-2" class="slot-card rounded-2xl p-6 flex flex-col justify-between space-y-4">
                 <div>
-                    <div class="flex justify-between items-start">
-                        <span class="text-[10px] tracking-widest text-emerald-400 uppercase font-medium">Slot B: Texture</span>
+                    <div class="flex justify-between items-center mb-3">
+                        <h3 class="text-lg font-normal text-stone-200">Organic Texture</h3>
                         <div class="flex items-center gap-2">
-                            <button id="lock-2" class="text-stone-600 hover:text-emerald-400 transition-colors text-xs leading-none" title="Lock this layer so Shuffle keeps it">🔓</button>
+                            <button id="lock-2" class="text-stone-600 hover:text-emerald-400 transition-colors text-xs leading-none" title="Lock this layer so Shuffle keeps it" aria-label="Lock this layer so Shuffle keeps it">🔓</button>
                             <span id="status-2" class="text-[10px] text-stone-500">Empty</span>
                         </div>
                     </div>
-                    <h3 class="text-lg font-normal text-stone-200 mt-2">Organic Texture</h3>
-                    <p class="text-xs text-stone-400 font-light mt-1 mb-3">Choose from your library or drop your own loop:</p>
-                    
+
                     <!-- Sound Library Dropdown -->
                     <select id="library-select-2" class="hidden">
                         <option value="">[ Select Texture Sound... ]</option>
                     </select>
                     <div id="library-list-2" class="lib-list"></div>
-
-                    <span class="text-[10px] text-stone-500 block text-center mb-1">- or import local file -</span>
 
                     <!-- File Input -->
                     <label class="block border border-dashed border-stone-700 hover:border-emerald-500/40 rounded-xl p-2.5 text-center cursor-pointer transition-colors duration-300">
@@ -327,15 +317,13 @@
             <!-- SLOT 3: Harmonic Sparks -->
             <div id="card-3" class="slot-card rounded-2xl p-6 flex flex-col justify-between space-y-4">
                 <div>
-                    <div class="flex justify-between items-start">
-                        <span class="text-[10px] tracking-widest text-emerald-400 uppercase font-bold">Slot C: Sparks</span>
+                    <div class="flex justify-between items-center mb-3">
+                        <h3 class="text-lg font-normal text-stone-200">Melody Spark</h3>
                         <div class="flex items-center gap-2">
-                            <button id="lock-3" class="text-stone-600 hover:text-emerald-400 transition-colors text-xs leading-none" title="Lock this layer so Shuffle keeps it">🔓</button>
+                            <button id="lock-3" class="text-stone-600 hover:text-emerald-400 transition-colors text-xs leading-none" title="Lock this layer so Shuffle keeps it" aria-label="Lock this layer so Shuffle keeps it">🔓</button>
                             <span id="status-3" class="text-[10px] text-stone-500">Empty</span>
                         </div>
                     </div>
-                    <h3 class="text-lg font-normal text-stone-200 mt-2">Tonal / Melody Spark</h3>
-                    <p class="text-xs text-stone-400 font-light mt-1 mb-3">Tonal samples that follow the chords via the Auto-Harmonizer:</p>
 
                     <!-- Sound Library Dropdown -->
                     <select id="library-select-3" class="hidden">
@@ -353,8 +341,6 @@
                             <option value="glide">Glide (tape sweep)</option>
                         </select>
                     </div>
-
-                    <span class="text-[10px] text-stone-500 block text-center mb-1">- or import local file -</span>
 
                     <!-- File Input -->
                     <label class="block border border-dashed border-stone-700 hover:border-emerald-500/40 rounded-xl p-2.5 text-center cursor-pointer transition-colors duration-300">
@@ -385,7 +371,7 @@
                 <div>
                     <span class="text-[10px] tracking-widest text-emerald-400 uppercase font-bold">Pulse Engine</span>
                     <h3 class="text-lg font-normal text-stone-200 mt-2">Warm Sub-Bass Pulse</h3>
-                    <p class="text-xs text-stone-400 font-light mt-1">Slow, deep, chord-locked beats beneath your mix — fully synthesized, so it always stays in tune with the harmony.</p>
+                    <p class="text-xs text-stone-400 font-light mt-1">Slow, deep beats beneath your mix — synthesized, so always in tune.</p>
                 </div>
                 <button id="pulse-toggle" class="shrink-0 px-5 py-2.5 rounded-full border border-emerald-500/30 bg-emerald-950/20 text-emerald-400 text-xs font-semibold tracking-wide hover:bg-emerald-950/40 transition-all">Enable Pulse</button>
             </div>
@@ -441,7 +427,7 @@
                     <input id="bell-level" type="range" min="0" max="100" value="40" class="w-full h-1 rounded-lg bg-stone-800 accent-emerald-500 outline-none cursor-pointer">
                 </div>
             </div>
-            <p class="text-[10px] text-stone-600 leading-relaxed">In the live preview you'll hear the start &amp; interval bells. The <strong>ending bell</strong> rings near the close of your <strong>exported</strong> track (live playback has no fixed end).</p>
+            <p class="text-xs text-stone-500 leading-relaxed">The ending bell rings near the close of your exported track.</p>
         </div>
 
         <!-- ============ BRAINWAVE ENTRAINMENT (BINAURAL / ISOCHRONIC) ============ -->
@@ -480,16 +466,11 @@
                     <input id="entrain-level" type="range" min="0" max="100" value="25" class="w-full h-1 rounded-lg bg-stone-800 accent-emerald-500 outline-none cursor-pointer">
                 </div>
             </div>
-            <p class="text-[10px] text-stone-600 leading-relaxed">🎧 Binaural beats require headphones (each ear hears a slightly different tone). Isochronic tones pulse a single tone on/off and work on speakers. Keep levels gentle; not a medical treatment.</p>
+            <p class="text-xs text-stone-500 leading-relaxed">🎧 Binaural needs headphones; isochronic works on speakers. Keep levels gentle — not a medical treatment.</p>
         </div>
 
         <!-- ============ VOICE-OVER (GUIDED NARRATION) ============ -->
         <div id="card-narration" class="slot-card rounded-2xl p-6 flex flex-col space-y-4">
-            <div>
-                <span class="text-[10px] tracking-widest text-emerald-400 uppercase font-bold">Narration</span>
-                <h3 class="text-lg font-normal text-stone-200 mt-2">Voice-over</h3>
-                <p class="text-xs text-stone-400 font-light mt-1">Layer a guided narration over the soundscape — the music gently dips beneath your voice. Upload a recording (or an AI-voiced track); it plays live to preview and is baked into your export.</p>
-            </div>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 items-end">
                 <div class="flex flex-col gap-1 text-xs text-stone-400 col-span-2">
                     <span>Recording</span>
@@ -510,7 +491,7 @@
             </div>
             <div class="flex items-center gap-3 flex-wrap">
                 <button id="voice-play-btn" class="px-4 py-2 rounded-full border border-white/10 bg-stone-900/60 text-stone-300 text-xs font-medium hover:bg-stone-800 transition-all disabled:opacity-40 disabled:cursor-not-allowed" disabled>▶ Play voice-over</button>
-                <p class="text-[10px] text-stone-600 leading-relaxed">Plays once over the live mix to preview. In your <strong>export</strong> it begins after the intro fade and the music ducks for its full length.</p>
+                <p class="text-xs text-stone-500 leading-relaxed">Previews once over the live mix; in your export it starts after the intro fade.</p>
             </div>
         </div>
 
@@ -520,14 +501,13 @@
             <!-- Render / Export Panel -->
             <div class="slot-card rounded-2xl p-6 flex flex-col space-y-4">
                 <div>
-                    <span class="text-[10px] tracking-widest text-emerald-400 uppercase font-bold">Studio Export</span>
-                    <h3 class="text-lg font-normal text-stone-200 mt-2">Render Session Track</h3>
-                    <p class="text-xs text-stone-400 font-light mt-1">Bounce a fixed-length, high-quality file of your current mix — fast offline render, not real-time.</p>
+                    <h3 class="text-lg font-normal text-stone-200">Render Session Track</h3>
+                    <p class="text-xs text-stone-400 font-light mt-1">A fast, offline render of your current mix.</p>
                 </div>
 
                 <!-- License / unlock bar -->
                 <div id="license-bar" class="rounded-xl border border-white/5 bg-stone-950/40 p-3 text-xs space-y-2">
-                    <div class="flex items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
                         <span id="license-status" class="text-stone-400">Free version · mix &amp; listen freely · exports capped at 60s</span>
                         <div class="flex items-center gap-3 shrink-0">
                             <a id="license-buy" href="#" target="_blank" rel="noopener" class="text-emerald-400 hover:text-emerald-300 font-semibold whitespace-nowrap">Get the full version →</a>
@@ -592,9 +572,8 @@
             <!-- Preset Panel -->
             <div class="slot-card rounded-2xl p-6 flex flex-col space-y-4">
                 <div>
-                    <span class="text-[10px] tracking-widest text-emerald-400 uppercase font-bold">Preset Recipes</span>
-                    <h3 class="text-lg font-normal text-stone-200 mt-2">Save Your Signature Sound</h3>
-                    <p class="text-xs text-stone-400 font-light mt-1">Store every setting as a reusable recipe so your brand sound stays consistent across tracks.</p>
+                    <h3 class="text-lg font-normal text-stone-200">Save Your Signature Sound</h3>
+                    <p class="text-xs text-stone-400 font-light mt-1">Store every setting as a reusable recipe.</p>
                 </div>
 
                 <div class="flex flex-col gap-1 text-xs text-stone-400">
@@ -606,14 +585,14 @@
 
                 <div class="grid grid-cols-2 gap-3">
                     <button id="preset-save-btn" class="px-4 py-2.5 rounded-full border border-emerald-500/30 bg-emerald-950/20 text-emerald-400 text-xs font-medium hover:bg-emerald-950/40 transition-all">Save current</button>
-                    <button id="preset-delete-btn" class="px-4 py-2.5 rounded-full border border-red-500/30 bg-red-950/10 text-red-400 text-xs font-medium hover:bg-red-950/30 transition-all">Delete selected</button>
+                    <button id="preset-delete-btn" class="px-4 py-2.5 rounded-full border border-white/10 bg-stone-900/60 text-stone-400 text-xs font-medium hover:border-red-500/40 hover:text-red-400 transition-all">Delete selected</button>
                     <button id="preset-export-btn" class="px-4 py-2.5 rounded-full border border-white/10 bg-stone-900/60 text-stone-300 text-xs font-medium hover:bg-stone-800 transition-all">Export .json</button>
                     <label class="px-4 py-2.5 rounded-full border border-white/10 bg-stone-900/60 text-stone-300 text-xs font-medium hover:bg-stone-800 transition-all cursor-pointer text-center">
                         Import .json
                         <input id="preset-import" type="file" accept="application/json,.json" class="hidden">
                     </label>
                 </div>
-                <p class="text-[10px] text-stone-600 leading-relaxed">Recipes store all controls and built-in library picks. Custom uploaded files can't be saved inside a recipe — you'll be reminded to re-add them.</p>
+                <p class="text-xs text-stone-500 leading-relaxed">Custom uploaded files can't be saved inside a recipe — you'll be reminded to re-add them.</p>
             </div>
 
         </div>

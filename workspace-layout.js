@@ -38,17 +38,27 @@
 
     const soundscape = section(
         'Soundscape', 'Shape the atmosphere',
-        'Preview your session, shuffle a starting point, then balance nature, atmosphere, melody and the background pad.',
+        'Preview your session, then balance nature, atmosphere, melody and the background pad.',
         'workspace-soundscape'
     );
     append(soundscape, 'studio-transport');
-    append(soundscape, 'studio-shuffle');
-    const variation = document.createElement('div');
-    variation.className = 'curated-variation';
-    variation.innerHTML = `
-        <button id="curated-variation-btn" type="button">Try another curated variation</button>
-        <span>Uses only sounds chosen for this session and feeling.</span>`;
-    soundscape.querySelector('.section-content').appendChild(variation);
+
+    // One consistent row of secondary actions under the primary Play button.
+    const secondary = document.createElement('div');
+    secondary.className = 'transport-secondary';
+    ['drift-btn', 'shuffle-btn'].forEach((id) => {
+        const button = document.getElementById(id);
+        if (button) secondary.appendChild(button);
+    });
+    const variationButton = document.createElement('button');
+    variationButton.id = 'curated-variation-btn';
+    variationButton.type = 'button';
+    variationButton.className = secondary.querySelector('#shuffle-btn')?.className || '';
+    variationButton.textContent = 'Another curated mix';
+    variationButton.title = 'Uses only sounds chosen for this session and feeling';
+    secondary.appendChild(variationButton);
+    soundscape.querySelector('.section-content').appendChild(secondary);
+    document.getElementById('studio-shuffle')?.remove();
     append(soundscape, 'soundscape-layers');
 
     const moments = section(
@@ -71,7 +81,104 @@
     );
     append(output, 'studio-exports');
 
+    // Attach the sections before any enhancement pass below: the moved controls
+    // are only reachable via document.getElementById once they are back in the document.
     [narration, soundscape, moments, output].forEach((node) => workspace.appendChild(node));
+
+    // Each slot shows only its current sound; the full library opens on demand.
+    function collapseSoundPicker(slotId) {
+        const select = document.getElementById(`library-select-${slotId}`);
+        const list = document.getElementById(`library-list-${slotId}`);
+        const drop = document.getElementById(`file-${slotId}`)?.closest('label');
+        if (!select || !list || !drop) return;
+
+        const picker = document.createElement('details');
+        picker.className = 'sound-picker';
+        picker.innerHTML = `
+            <summary>
+                <span class="sound-picker-current">No sound selected</span>
+                <span class="sound-picker-cta" aria-hidden="true">Change</span>
+            </summary>`;
+        list.before(picker);
+
+        const body = document.createElement('div');
+        body.className = 'sound-picker-body';
+        picker.appendChild(body);
+        const tags = slotId === 3 ? document.getElementById('spark-tags') : null;
+        if (tags) body.appendChild(tags);
+        body.appendChild(list);
+        const upload = document.createElement('div');
+        upload.className = 'sound-picker-upload';
+        upload.appendChild(drop);
+        body.appendChild(upload);
+
+        const current = picker.querySelector('.sound-picker-current');
+        function refresh() {
+            const name = select.value ? select.options[select.selectedIndex]?.textContent : '';
+            current.textContent = name || 'No sound selected';
+            picker.classList.toggle('has-sound', Boolean(name));
+        }
+        select.addEventListener('change', () => {
+            refresh();
+            picker.open = false;
+        });
+        refresh();
+    }
+    [1, 2, 3].forEach(collapseSoundPicker);
+
+    // Harmonizer is a specialist control; keep it out of the everyday flow.
+    const harmonizerRow = document.getElementById('harmonizer-mode')?.closest('.flex');
+    const harmonizerBadge = document.getElementById('harmonizer-badge');
+    const sparkPicker = document.querySelector('#card-3 .sound-picker');
+    if (harmonizerRow && sparkPicker) {
+        const advanced = document.createElement('details');
+        advanced.className = 'advanced-controls';
+        advanced.innerHTML = '<summary>Harmonizer</summary>';
+        advanced.appendChild(harmonizerRow);
+        if (harmonizerBadge) advanced.appendChild(harmonizerBadge);
+        sparkPicker.after(advanced);
+    }
+
+    // Optional cards collapse to a title + On/Off row until they're needed.
+    function collapsibleMoment(cardId, isOn, watch) {
+        const card = document.getElementById(cardId);
+        if (!card) return;
+        const wrapper = document.createElement('details');
+        wrapper.className = 'moment-card';
+        const title = card.querySelector('h3');
+        wrapper.innerHTML = `
+            <summary>
+                <span class="moment-title">${title ? title.textContent : ''}</span>
+                <span class="moment-status">Off</span>
+            </summary>`;
+        card.replaceWith(wrapper);
+        wrapper.appendChild(card);
+        if (title) title.hidden = true;
+        card.querySelectorAll('.tracking-widest').forEach((eyebrow) => { eyebrow.hidden = true; });
+
+        const status = wrapper.querySelector('.moment-status');
+        function refresh() {
+            const on = isOn();
+            status.textContent = on ? 'On' : 'Off';
+            wrapper.classList.toggle('is-on', on);
+        }
+        watch.forEach(([id, event]) => {
+            document.getElementById(id)?.addEventListener(event, () => setTimeout(refresh, 0));
+        });
+        wrapper.addEventListener('toggle', refresh);
+        refresh();
+    }
+    collapsibleMoment('card-pulse',
+        () => document.getElementById('pulse-toggle')?.textContent.trim() === 'Pulse Active',
+        [['pulse-toggle', 'click']]);
+    collapsibleMoment('card-bells',
+        () => document.getElementById('bell-start')?.checked
+            || document.getElementById('bell-end')?.checked
+            || document.getElementById('bell-interval')?.value !== '0',
+        [['bell-start', 'change'], ['bell-end', 'change'], ['bell-interval', 'change']]);
+    collapsibleMoment('card-entrainment',
+        () => document.getElementById('entrain-mode')?.value !== 'off',
+        [['entrain-mode', 'change']]);
 
     const consoleBox = document.getElementById('console-box');
     if (consoleBox) {
@@ -105,4 +212,24 @@
         <a href="#workspace-moments">Session moments</a>
         <a href="#workspace-output">Export</a>`;
     heading.after(nav);
+
+    // Mini transport in the sticky nav so the mix stays controllable anywhere on the page.
+    const masterPlay = document.getElementById('master-play');
+    const playText = document.getElementById('play-btn-text');
+    if (masterPlay && playText) {
+        const navPlay = document.createElement('button');
+        navPlay.type = 'button';
+        navPlay.className = 'nav-play';
+        navPlay.setAttribute('aria-label', 'Play or pause the soundstage');
+        navPlay.textContent = '▶';
+        navPlay.addEventListener('click', () => masterPlay.click());
+        nav.prepend(navPlay);
+        const sync = () => {
+            const playing = playText.textContent.includes('Pause');
+            navPlay.textContent = playing ? '❚❚' : '▶';
+            navPlay.classList.toggle('is-playing', playing);
+        };
+        new MutationObserver(sync).observe(playText, { childList: true, characterData: true, subtree: true });
+        sync();
+    }
 })();

@@ -55,7 +55,9 @@
 
     function setCheckbox(id, checked) {
         const control = document.getElementById(id);
-        if (control) control.checked = checked;
+        if (!control) return;
+        control.checked = checked;
+        control.dispatchEvent(new Event('change', { bubbles: true }));
     }
 
     function setToggle(id, enabled, activeLabel) {
@@ -159,6 +161,7 @@
     function revealWorkspace() {
         setup.hidden = true;
         workspace.hidden = false;
+        document.body.classList.add('in-studio');
         workspace.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
@@ -171,6 +174,7 @@
     changeButton?.addEventListener('click', () => {
         workspace.hidden = true;
         setup.hidden = false;
+        document.body.classList.remove('in-studio');
         setup.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
     workspace.addEventListener('click', (event) => {
