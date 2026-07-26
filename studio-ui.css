@@ -405,10 +405,12 @@ body {
 
 .section-content { display: flex; flex-direction: column; gap: var(--rhythm-block); }
 
-#card-narration {
-    background: var(--raised);
-    border-color: var(--line-strong);
-}
+/* #card-narration used to be raised and stronger-bordered, left over from when
+   it was the emerald-highlighted card in a flat list. It is now the only card
+   in its own section, so the section heading carries the emphasis and the
+   special-casing just read as arbitrary — it also happened to reset the paper
+   grain, since `background` shorthand clears background-image. Now a plain
+   .slot-card like every other. */
 #studio-transport { margin-top: 0; }
 
 .transport-secondary {
