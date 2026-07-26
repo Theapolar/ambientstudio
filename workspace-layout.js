@@ -30,14 +30,14 @@
     }
 
     const narration = section(
-        'Narration', 'Add your guidance',
-        'Upload your voice track and choose how gently the soundscape moves beneath it.',
+        'Optional voice', 'Add narration',
+        'If your session includes spoken guidance, add it here and choose how gently the soundscape moves beneath it.',
         'workspace-narration'
     );
     append(narration, 'card-narration');
 
     const soundscape = section(
-        'Soundscape', 'Shape the atmosphere',
+        'Soundscape', 'Build your soundscape',
         'Preview your session, then balance nature, atmosphere, melody and the background pad.',
         'workspace-soundscape'
     );
@@ -83,7 +83,7 @@
 
     // Attach the sections before any enhancement pass below: the moved controls
     // are only reachable via document.getElementById once they are back in the document.
-    [narration, soundscape, moments, output].forEach((node) => workspace.appendChild(node));
+    [soundscape, narration, moments, output].forEach((node) => workspace.appendChild(node));
 
     // Each slot shows only its current sound; the full library opens on demand.
     function collapseSoundPicker(slotId) {
@@ -127,10 +127,13 @@
     [1, 2, 3].forEach(collapseSoundPicker);
 
     // Harmonizer is a specialist control; keep it out of the everyday flow.
-    const harmonizerRow = document.getElementById('harmonizer-mode')?.closest('.flex');
+    const harmonizerRow = document.getElementById('harmonizer-mode')?.closest('.field-row');
     const harmonizerBadge = document.getElementById('harmonizer-badge');
     const sparkPicker = document.querySelector('#card-3 .sound-picker');
-    if (harmonizerRow && sparkPicker) {
+    // The !contains check matters: if a selector above ever widens to an ancestor
+    // of the insertion point, .after() throws HierarchyRequestError and takes the
+    // whole enhancement pass down with it. Skipping beats decapitating the studio.
+    if (harmonizerRow && sparkPicker && !harmonizerRow.contains(sparkPicker)) {
         const advanced = document.createElement('details');
         advanced.className = 'advanced-controls';
         advanced.innerHTML = '<summary>Harmonizer</summary>';
@@ -154,7 +157,7 @@
         card.replaceWith(wrapper);
         wrapper.appendChild(card);
         if (title) title.hidden = true;
-        card.querySelectorAll('.tracking-widest').forEach((eyebrow) => { eyebrow.hidden = true; });
+        card.querySelectorAll('.eyebrow').forEach((eyebrow) => { eyebrow.hidden = true; });
 
         const status = wrapper.querySelector('.moment-status');
         function refresh() {
@@ -189,15 +192,15 @@
         workspace.appendChild(details);
     }
 
-    // The pad's specialist synthesis controls should not compete with sound and level.
+    // The pad's synthesis controls should not compete with sound and level.
     const padCard = document.getElementById('card-synth');
     const timbre = document.getElementById('synth-timbre');
-    const padControls = timbre?.closest('.grid');
+    const padControls = timbre?.closest('.field-list');
     const padLevel = document.getElementById('vol-synth')?.closest('.space-y-2');
-    if (padCard && padControls && padLevel) {
+    if (padCard && padControls && padLevel && !padControls.contains(padLevel)) {
         const advanced = document.createElement('details');
         advanced.className = 'advanced-controls';
-        advanced.innerHTML = '<summary>Advanced pad settings</summary>';
+        advanced.innerHTML = '<summary>Pad settings</summary>';
         advanced.appendChild(padControls);
         padCard.insertBefore(advanced, padLevel);
     }
@@ -207,8 +210,8 @@
     nav.className = 'workspace-nav';
     nav.setAttribute('aria-label', 'Studio sections');
     nav.innerHTML = `
-        <a href="#workspace-narration">Narration</a>
         <a href="#workspace-soundscape">Soundscape</a>
+        <a href="#workspace-narration">Optional voice</a>
         <a href="#workspace-moments">Session moments</a>
         <a href="#workspace-output">Export</a>`;
     heading.after(nav);

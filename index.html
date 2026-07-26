@@ -15,7 +15,7 @@
     <meta name="keywords" content="ambient music maker, meditation sound generator, soundscape generator, binaural beats, isochronic tones, 432 Hz, white noise, sleep sounds, royalty-free ambient, focus music, online ambient studio" />
     <meta name="author" content="PineDesign Studios" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
-    <meta name="theme-color" content="#0a0a0f" />
+    <meta name="theme-color" content="#efeae0" />
     <link rel="canonical" href="https://pinedesignstudio.netlify.app/" />
 
     <!-- Open Graph / social link previews -->
@@ -58,58 +58,57 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="studio-ui.css" />
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Instrument+Serif:ital@0;1&display=swap');
         body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            background: radial-gradient(circle at center, #0f1c14 0%, #060907 100%);
+            font-family: 'DM Sans', sans-serif;
         }
         /* Clickable sound lists + tag chips + segmented toggles
            (replacing the old dropdowns) */
-        .lib-list { display:flex; flex-direction:column; gap:4px; max-height:11rem; overflow-y:auto; margin-bottom:12px; padding-right:4px; }
+        .lib-list { display:flex; flex-direction:column; gap:var(--s1); max-height:11rem; overflow-y:auto; margin-bottom:var(--s3); padding-right:var(--s1); }
         .lib-list:empty { display:none; }
-        .lib-item { text-align:left; font-size:12px; color:#d6d3cb; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06); border-radius:10px; padding:7px 10px; cursor:pointer; transition:background .15s ease, border-color .15s ease, color .15s ease; }
-        .lib-item:hover { background:rgba(255,255,255,0.07); border-color:rgba(16,185,129,0.35); }
-        .lib-item-active { background:rgba(16,185,129,0.15); border-color:rgba(16,185,129,0.6); color:#ecfdf5; }
-        .chip { font-size:10px; letter-spacing:.03em; text-transform:capitalize; color:#a8a29e; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:999px; padding:3px 11px; cursor:pointer; transition:all .15s ease; }
-        .chip:hover { color:#e7e5e4; border-color:rgba(16,185,129,0.4); }
-        .chip-active { background:rgba(16,185,129,0.18); border-color:rgba(16,185,129,0.6); color:#ecfdf5; }
-        .seg { display:flex; flex-wrap:wrap; gap:4px; }
-        .seg-btn { font-size:11px; color:#d6d3cb; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:6px 10px; cursor:pointer; transition:all .15s ease; }
-        .seg-btn:hover { border-color:rgba(16,185,129,0.4); }
-        .seg-btn-active { background:rgba(16,185,129,0.18); border-color:rgba(16,185,129,0.6); color:#ecfdf5; }
+        .lib-item { text-align:left; font-size:var(--t-label); color:var(--ink-soft); background:var(--raised); border:1px solid var(--line); border-radius:var(--r-sm); padding:7px 10px; cursor:pointer; transition:background .18s ease, border-color .18s ease, color .18s ease; }
+        .lib-item:hover { background:var(--card); border-color:var(--line-strong); }
+        .lib-item-active { background:var(--moss-tint); border-color:var(--moss); color:var(--ink); }
+        .chip { font-size:var(--t-label); letter-spacing:.03em; text-transform:capitalize; color:var(--muted); background:var(--raised); border:1px solid var(--line); border-radius:var(--r-pill); padding:3px 11px; cursor:pointer; transition:background .18s ease, border-color .18s ease, color .18s ease; }
+        .chip:hover { color:var(--ink); border-color:var(--line-strong); }
+        .chip-active { background:var(--moss-tint); border-color:var(--moss); color:var(--ink); }
+        .seg { display:flex; flex-wrap:wrap; gap:var(--s1); }
+        .seg-btn { font-size:var(--t-label); color:var(--ink-soft); background:var(--raised); border:1px solid var(--line); border-radius:var(--r-sm); padding:6px 10px; cursor:pointer; transition:background .18s ease, border-color .18s ease, color .18s ease; }
+        .seg-btn:hover { border-color:var(--line-strong); }
+        .seg-btn-active { background:var(--moss-tint); border-color:var(--moss); color:var(--ink); }
+        /* background-color, not the shorthand — the grain image must survive. */
         .slot-card {
-            background: rgba(255, 255, 255, 0.03);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            background-color: var(--card);
+            background-image: var(--grain-soft);
+            border: 1px solid var(--line);
+            transition: border-color .22s ease, background-color .22s ease;
         }
+        /* A layer with sound loaded is "live" — the one job moss has. */
         .slot-active {
-            border-color: rgba(16, 185, 129, 0.3);
-            background: rgba(16, 185, 129, 0.03);
-            box-shadow: 0 0 30px rgba(16, 185, 129, 0.05);
+            border-color: var(--moss);
+            background-color: var(--raised);
         }
         .drift-glowing {
-            box-shadow: 0 0 20px 2px rgba(16, 185, 129, 0.2);
-            animation: pulse-glow 3s infinite ease-in-out;
-        }
-        @keyframes pulse-glow {
-            0%, 100% { box-shadow: 0 0 20px 2px rgba(16, 185, 129, 0.2); }
-            50% { box-shadow: 0 0 35px 8px rgba(16, 185, 129, 0.4); }
+            border-color: var(--moss) !important;
+            background-color: var(--moss-tint) !important;
         }
     </style>
 </head>
-<body class="flex flex-col items-center justify-center min-h-screen text-slate-200 py-12 px-4 select-none">
+<body class="flex flex-col items-center justify-start min-h-screen text-slate-200 py-12 px-4 select-none">
 
     <!-- App Container -->
     <div class="studio-shell w-full flex flex-col space-y-10 z-10">
         
         <!-- Header -->
-        <div id="app-header" class="text-center space-y-3">
-            <span class="text-xs tracking-[0.3em] text-emerald-500 uppercase font-semibold">PineDesign Studios</span>
-            <h1 class="text-4xl font-light tracking-wide text-stone-100">Create a guided meditation that sounds like you</h1>
-            <p class="text-sm text-stone-400 font-light max-w-md mx-auto">
-                Bring your voice, choose a feeling, and shape an original soundscape from hand-crafted recordings. Ambient Studio handles the music, gentle ducking, bells, fades and export.
-            </p>
+        <div id="app-header">
+            <div class="header-copy">
+                <span class="brand-mark">PineDesign <i aria-hidden="true"></i> Ambient Studio</span>
+                <h1>Create your own soundscape.</h1>
+            </div>
+            <div class="header-note">
+                <span class="header-note-line" aria-hidden="true"></span>
+                <p>Mix and customize meditation or ambient soundscapes with field recordings, music, gentle tones, and optional narration.</p>
+            </div>
         </div>
 
         <!-- Outcome-first session setup. The existing studio remains available below. -->
@@ -117,8 +116,8 @@
             <div class="flex items-start justify-between gap-5 mb-7">
                 <div>
                     <span class="eyebrow">New session</span>
-                    <h2 id="session-setup-title" class="text-2xl text-stone-100 font-light mt-2">What would you like to create?</h2>
-                    <p class="text-sm text-stone-400 mt-2">We’ll prepare a calm starting mix. You can change every detail in the studio.</p>
+                    <h2 id="session-setup-title" class="text-2xl text-stone-100 font-light mt-2">Where would you like to begin?</h2>
+                    <p class="text-sm text-stone-400 mt-2">Begin with a quiet starting mix. Every detail remains yours to shape.</p>
                 </div>
                 <span class="step-badge">1 minute setup</span>
             </div>
@@ -204,16 +203,16 @@
             <div id="card-synth" class="slot-card rounded-2xl p-6 flex flex-col justify-between space-y-4 slot-active">
                 <div>
                     <div class="flex justify-between items-center mb-3">
-                        <h3 class="text-lg font-normal text-stone-200">Background Pad</h3>
+                        <h3 class="card-title">Background Pad</h3>
                         <span id="tuning-label" class="text-xs text-stone-500">432Hz</span>
                     </div>
 
                     <!-- Synth Control Inputs -->
-                    <div class="grid grid-cols-1 gap-2 mt-2">
+                    <div class="field-list">
                         <!-- Timbre Select -->
-                        <div class="flex justify-between items-center text-xs text-stone-400 bg-stone-950/40 p-2 rounded-xl border border-white/5">
+                        <div class="field-row">
                             <span>Pad Timbre</span>
-                            <select id="synth-timbre" class="bg-stone-900 border border-white/10 rounded-lg p-1 text-[11px] text-stone-300 focus:outline-none">
+                            <select id="synth-timbre">
                                 <option value="sine">Velvet Sine (Warm)</option>
                                 <option value="triangle">Breathy Pipe (Triangle)</option>
                                 <option value="sawtooth">Analog Brass (Filtered Saw)</option>
@@ -221,9 +220,9 @@
                         </div>
 
                         <!-- Solfeggio / Tuning Select -->
-                        <div class="flex justify-between items-center text-xs text-stone-400 bg-stone-950/40 p-2 rounded-xl border border-white/5">
+                        <div class="field-row">
                             <span>Base Tuning</span>
-                            <select id="synth-tuning" class="bg-stone-900 border border-white/10 rounded-lg p-1 text-[11px] text-stone-300 focus:outline-none">
+                            <select id="synth-tuning">
                                 <option value="432">432 Hz (Cosmic Harmony)</option>
                                 <option value="528">528 Hz (Transformation)</option>
                                 <option value="440">440 Hz (Standard Concert)</option>
@@ -231,9 +230,9 @@
                         </div>
 
                         <!-- Motion Mode Select -->
-                        <div class="flex justify-between items-center text-xs text-stone-400 bg-stone-950/40 p-2 rounded-xl border border-white/5">
+                        <div class="field-row">
                             <span>Movement Mode</span>
-                            <select id="synth-movement" class="bg-stone-900 border border-white/10 rounded-lg p-1 text-[11px] text-stone-300 focus:outline-none">
+                            <select id="synth-movement">
                                 <option value="deepbass" selected>Deep Bass Swells (Warm)</option>
                                 <option value="swells">Serene Swells (Chords)</option>
                                 <option value="drone">Static Drone (G-Root)</option>
@@ -246,7 +245,7 @@
                         <span>Pad Level</span>
                         <span id="val-synth">45%</span>
                     </div>
-                    <input id="vol-synth" type="range" min="0" max="100" value="45" class="w-full h-1 rounded-lg bg-stone-800 accent-emerald-500 outline-none cursor-pointer">
+                    <input id="vol-synth" type="range" min="0" max="100" value="45">
                 </div>
             </div>
 
@@ -254,7 +253,7 @@
             <div id="card-1" class="slot-card rounded-2xl p-6 flex flex-col justify-between space-y-4">
                 <div>
                     <div class="flex justify-between items-center mb-3">
-                        <h3 class="text-lg font-normal text-stone-200">Nature Loop</h3>
+                        <h3 class="card-title">Nature Loop</h3>
                         <div class="flex items-center gap-2">
                             <button id="lock-1" class="text-stone-600 hover:text-emerald-400 transition-colors text-xs leading-none" title="Lock this layer so Shuffle keeps it" aria-label="Lock this layer so Shuffle keeps it">🔓</button>
                             <span id="status-1" class="text-[10px] text-stone-500">Empty</span>
@@ -278,7 +277,7 @@
                         <span>Layer Level</span>
                         <span id="val-1">50%</span>
                     </div>
-                    <input id="vol-1" type="range" min="0" max="100" value="50" class="w-full h-1 rounded-lg bg-stone-800 accent-emerald-500 outline-none cursor-pointer">
+                    <input id="vol-1" type="range" min="0" max="100" value="50">
                 </div>
             </div>
 
@@ -286,7 +285,7 @@
             <div id="card-2" class="slot-card rounded-2xl p-6 flex flex-col justify-between space-y-4">
                 <div>
                     <div class="flex justify-between items-center mb-3">
-                        <h3 class="text-lg font-normal text-stone-200">Organic Texture</h3>
+                        <h3 class="card-title">Organic Texture</h3>
                         <div class="flex items-center gap-2">
                             <button id="lock-2" class="text-stone-600 hover:text-emerald-400 transition-colors text-xs leading-none" title="Lock this layer so Shuffle keeps it" aria-label="Lock this layer so Shuffle keeps it">🔓</button>
                             <span id="status-2" class="text-[10px] text-stone-500">Empty</span>
@@ -310,7 +309,7 @@
                         <span>Layer Level</span>
                         <span id="val-2">50%</span>
                     </div>
-                    <input id="vol-2" type="range" min="0" max="100" value="50" class="w-full h-1 rounded-lg bg-stone-800 accent-emerald-500 outline-none cursor-pointer">
+                    <input id="vol-2" type="range" min="0" max="100" value="50">
                 </div>
             </div>
 
@@ -318,7 +317,7 @@
             <div id="card-3" class="slot-card rounded-2xl p-6 flex flex-col justify-between space-y-4">
                 <div>
                     <div class="flex justify-between items-center mb-3">
-                        <h3 class="text-lg font-normal text-stone-200">Melody Spark</h3>
+                        <h3 class="card-title">Melody Spark</h3>
                         <div class="flex items-center gap-2">
                             <button id="lock-3" class="text-stone-600 hover:text-emerald-400 transition-colors text-xs leading-none" title="Lock this layer so Shuffle keeps it" aria-label="Lock this layer so Shuffle keeps it">🔓</button>
                             <span id="status-3" class="text-[10px] text-stone-500">Empty</span>
@@ -333,9 +332,9 @@
                     <div id="library-list-3" class="lib-list"></div>
 
                     <!-- Harmonizer mode -->
-                    <div class="flex justify-between items-center text-xs text-stone-400 bg-stone-950/40 p-2 rounded-xl border border-white/5 mb-1">
+                    <div class="field-row">
                         <span>Harmonizer</span>
-                        <select id="harmonizer-mode" class="bg-stone-900 border border-white/10 rounded-lg p-1 text-[11px] text-stone-300 focus:outline-none">
+                        <select id="harmonizer-mode">
                             <option value="off" selected>Off (natural pitch)</option>
                             <option value="smooth">Smooth (no swoosh)</option>
                             <option value="glide">Glide (tape sweep)</option>
@@ -359,7 +358,7 @@
                         <span>Layer Level</span>
                         <span id="val-3">50%</span>
                     </div>
-                    <input id="vol-3" type="range" min="0" max="100" value="50" class="w-full h-1 rounded-lg bg-stone-800 accent-emerald-500 outline-none cursor-pointer">
+                    <input id="vol-3" type="range" min="0" max="100" value="50">
                 </div>
             </div>
 
@@ -369,8 +368,8 @@
         <div id="card-pulse" class="slot-card rounded-2xl p-6 flex flex-col space-y-4">
             <div class="flex justify-between items-start gap-4">
                 <div>
-                    <span class="text-[10px] tracking-widest text-emerald-400 uppercase font-bold">Pulse Engine</span>
-                    <h3 class="text-lg font-normal text-stone-200 mt-2">Warm Sub-Bass Pulse</h3>
+                    <span class="eyebrow">Pulse Engine</span>
+                    <h3 class="card-title mt-2">Warm Sub-Bass Pulse</h3>
                     <p class="text-xs text-stone-400 font-light mt-1">Slow, deep beats beneath your mix — synthesized, so always in tune.</p>
                 </div>
                 <button id="pulse-toggle" class="shrink-0 px-5 py-2.5 rounded-full border border-emerald-500/30 bg-emerald-950/20 text-emerald-400 text-xs font-semibold tracking-wide hover:bg-emerald-950/40 transition-all">Enable Pulse</button>
@@ -378,11 +377,11 @@
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div class="flex flex-col gap-1 text-xs text-stone-400">
                     <span>Tempo (<span id="pulse-tempo-val">60</span> BPM)</span>
-                    <input id="pulse-tempo" type="range" min="40" max="90" value="60" class="w-full h-1 rounded-lg bg-stone-800 accent-emerald-500 outline-none cursor-pointer">
+                    <input id="pulse-tempo" type="range" min="40" max="90" value="60">
                 </div>
                 <div class="flex flex-col gap-1 text-xs text-stone-400">
                     <span>Pattern</span>
-                    <select id="pulse-pattern" class="bg-stone-900 border border-white/10 rounded-lg p-2 text-[11px] text-stone-300 focus:outline-none">
+                    <select id="pulse-pattern">
                         <option value="pulse">Steady Pulse</option>
                         <option value="sparse" selected>Sparse (every 2nd beat)</option>
                         <option value="heartbeat">Heartbeat</option>
@@ -390,7 +389,7 @@
                 </div>
                 <div class="flex flex-col gap-1 text-xs text-stone-400">
                     <span>Level (<span id="pulse-level-val">50</span>%)</span>
-                    <input id="pulse-level" type="range" min="0" max="100" value="50" class="w-full h-1 rounded-lg bg-stone-800 accent-emerald-500 outline-none cursor-pointer">
+                    <input id="pulse-level" type="range" min="0" max="100" value="50">
                 </div>
             </div>
         </div>
@@ -398,18 +397,18 @@
         <!-- ============ SESSION BELLS ============ -->
         <div id="card-bells" class="slot-card rounded-2xl p-6 flex flex-col space-y-4">
             <div>
-                <span class="text-[10px] tracking-widest text-emerald-400 uppercase font-bold">Session Bells</span>
-                <h3 class="text-lg font-normal text-stone-200 mt-2">Bells &amp; Timing</h3>
+                <span class="eyebrow">Session Bells</span>
+                <h3 class="card-title mt-2">Bells &amp; Timing</h3>
                 <p class="text-xs text-stone-400 font-light mt-1">Soft singing-bowl tones to open, mark, and close a session — tuned to your mix.</p>
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                <label class="flex items-center justify-between text-xs text-stone-400 bg-stone-950/40 p-2 rounded-xl border border-white/5 cursor-pointer">
+                <label class="field-toggle">
                     <span>Start bell</span>
                     <input id="bell-start" type="checkbox" class="accent-emerald-500 w-4 h-4">
                 </label>
                 <div class="flex flex-col gap-1 text-xs text-stone-400">
                     <span>Interval bell</span>
-                    <select id="bell-interval" class="bg-stone-900 border border-white/10 rounded-lg p-2 text-[11px] text-stone-300 focus:outline-none">
+                    <select id="bell-interval">
                         <option value="0" selected>Off</option>
                         <option value="1">Every 1 min</option>
                         <option value="2">Every 2 min</option>
@@ -418,13 +417,13 @@
                         <option value="10">Every 10 min</option>
                     </select>
                 </div>
-                <label class="flex items-center justify-between text-xs text-stone-400 bg-stone-950/40 p-2 rounded-xl border border-white/5 cursor-pointer">
+                <label class="field-toggle">
                     <span>Ending bell</span>
                     <input id="bell-end" type="checkbox" class="accent-emerald-500 w-4 h-4">
                 </label>
                 <div class="flex flex-col gap-1 text-xs text-stone-400">
                     <span>Level (<span id="bell-level-val">40</span>%)</span>
-                    <input id="bell-level" type="range" min="0" max="100" value="40" class="w-full h-1 rounded-lg bg-stone-800 accent-emerald-500 outline-none cursor-pointer">
+                    <input id="bell-level" type="range" min="0" max="100" value="40">
                 </div>
             </div>
             <p class="text-xs text-stone-500 leading-relaxed">The ending bell rings near the close of your exported track.</p>
@@ -433,8 +432,8 @@
         <!-- ============ BRAINWAVE ENTRAINMENT (BINAURAL / ISOCHRONIC) ============ -->
         <div id="card-entrainment" class="slot-card rounded-2xl p-6 flex flex-col space-y-4">
             <div>
-                <span class="text-[10px] tracking-widest text-emerald-400 uppercase font-bold">Focus &amp; Meditation Tones</span>
-                <h3 class="text-lg font-normal text-stone-200 mt-2">Binaural &amp; Isochronic Tones</h3>
+                <span class="eyebrow">Focus &amp; Meditation Tones</span>
+                <h3 class="card-title mt-2">Binaural &amp; Isochronic Tones</h3>
                 <p class="text-xs text-stone-400 font-light mt-1">Subtle pure tones tuned to brainwave rhythms, layered beneath the mix. Many find them deeply settling.</p>
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
@@ -459,11 +458,11 @@
                 </div>
                 <div class="flex flex-col gap-1 text-xs text-stone-400">
                     <span>Carrier (<span id="entrain-carrier-val">200</span> Hz)</span>
-                    <input id="entrain-carrier" type="range" min="80" max="400" value="200" class="w-full h-1 rounded-lg bg-stone-800 accent-emerald-500 outline-none cursor-pointer">
+                    <input id="entrain-carrier" type="range" min="80" max="400" value="200">
                 </div>
                 <div class="flex flex-col gap-1 text-xs text-stone-400">
                     <span>Level (<span id="entrain-level-val">25</span>%)</span>
-                    <input id="entrain-level" type="range" min="0" max="100" value="25" class="w-full h-1 rounded-lg bg-stone-800 accent-emerald-500 outline-none cursor-pointer">
+                    <input id="entrain-level" type="range" min="0" max="100" value="25">
                 </div>
             </div>
             <p class="text-xs text-stone-500 leading-relaxed">🎧 Binaural needs headphones; isochronic works on speakers. Keep levels gentle — not a medical treatment.</p>
@@ -473,7 +472,7 @@
         <div id="card-narration" class="slot-card rounded-2xl p-6 flex flex-col space-y-4">
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 items-end">
                 <div class="flex flex-col gap-1 text-xs text-stone-400 col-span-2">
-                    <span>Recording</span>
+                    <span>Voice track <em class="optional-label">Optional</em></span>
                     <label class="cursor-pointer">
                         <input id="voice-file" type="file" accept="audio/*" class="hidden">
                         <span class="block text-center px-3 py-2 rounded-lg border border-white/10 bg-stone-900 text-[11px] text-stone-300 hover:bg-stone-800 transition-all">Upload voice…</span>
@@ -482,11 +481,11 @@
                 </div>
                 <div class="flex flex-col gap-1 text-xs text-stone-400">
                     <span>Voice level (<span id="voice-level-val">90</span>%)</span>
-                    <input id="voice-level" type="range" min="0" max="100" value="90" class="w-full h-1 rounded-lg bg-stone-800 accent-emerald-500 outline-none cursor-pointer">
+                    <input id="voice-level" type="range" min="0" max="100" value="90">
                 </div>
                 <div class="flex flex-col gap-1 text-xs text-stone-400">
                     <span>Music ducks (−<span id="voice-duck-val">55</span>%)</span>
-                    <input id="voice-duck" type="range" min="0" max="90" value="55" class="w-full h-1 rounded-lg bg-stone-800 accent-emerald-500 outline-none cursor-pointer">
+                    <input id="voice-duck" type="range" min="0" max="90" value="55">
                 </div>
             </div>
             <div class="flex items-center gap-3 flex-wrap">
@@ -501,7 +500,7 @@
             <!-- Render / Export Panel -->
             <div class="slot-card rounded-2xl p-6 flex flex-col space-y-4">
                 <div>
-                    <h3 class="text-lg font-normal text-stone-200">Render Session Track</h3>
+                    <h3 class="card-title">Render Session Track</h3>
                     <p class="text-xs text-stone-400 font-light mt-1">A fast, offline render of your current mix.</p>
                 </div>
 
@@ -516,7 +515,7 @@
                     </div>
                     <div id="license-unlock-row" class="hidden space-y-1.5">
                         <div class="flex gap-2">
-                            <input id="license-key-input" type="text" placeholder="Paste your license key" class="flex-1 bg-stone-900 border border-white/10 rounded-lg p-2 text-[11px] text-stone-200 focus:outline-none focus:border-emerald-500/40">
+                            <input id="license-key-input" type="text" placeholder="Paste your license key" class="flex-1">
                             <button id="license-unlock-btn" class="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold shrink-0">Unlock</button>
                         </div>
                         <p class="text-[10px] text-stone-500">Your key is in your purchase receipt. No key yet? <a id="license-buy-inline" href="#" target="_blank" rel="noopener" class="text-emerald-400 hover:text-emerald-300 underline underline-offset-2">Buy the full version</a>.</p>
@@ -528,7 +527,7 @@
                     <!-- Length -->
                     <div class="flex flex-col gap-1 text-xs text-stone-400">
                         <span>Length</span>
-                        <select id="render-length" class="bg-stone-900 border border-white/10 rounded-lg p-2 text-[11px] text-stone-300 focus:outline-none">
+                        <select id="render-length">
                             <option value="60">1 minute (preview)</option>
                             <option value="300">5 minutes</option>
                             <option value="600" selected>10 minutes</option>
@@ -540,7 +539,7 @@
                     <!-- Format -->
                     <div class="flex flex-col gap-1 text-xs text-stone-400">
                         <span>Format</span>
-                        <select id="render-format" class="bg-stone-900 border border-white/10 rounded-lg p-2 text-[11px] text-stone-300 focus:outline-none">
+                        <select id="render-format">
                             <option value="wav" selected>WAV (16-bit, lossless)</option>
                             <option value="mp3">MP3 (320 kbps)</option>
                         </select>
@@ -548,16 +547,16 @@
                     <!-- Fade in -->
                     <div class="flex flex-col gap-1 text-xs text-stone-400">
                         <span>Fade in (sec)</span>
-                        <input id="render-fadein" type="number" min="0" max="60" value="6" class="bg-stone-900 border border-white/10 rounded-lg p-2 text-[11px] text-stone-300 focus:outline-none">
+                        <input id="render-fadein" type="number" min="0" max="60" value="6">
                     </div>
                     <!-- Fade out -->
                     <div class="flex flex-col gap-1 text-xs text-stone-400">
                         <span>Fade out (sec)</span>
-                        <input id="render-fadeout" type="number" min="0" max="60" value="8" class="bg-stone-900 border border-white/10 rounded-lg p-2 text-[11px] text-stone-300 focus:outline-none">
+                        <input id="render-fadeout" type="number" min="0" max="60" value="8">
                     </div>
                 </div>
 
-                <label class="flex items-center justify-between text-xs text-stone-400 bg-stone-950/40 p-2 rounded-xl border border-white/5 cursor-pointer">
+                <label class="field-toggle">
                     <span>Normalize level (peak to −1 dB)</span>
                     <input id="render-normalize" type="checkbox" checked class="accent-emerald-500 w-4 h-4">
                 </label>
@@ -572,13 +571,13 @@
             <!-- Preset Panel -->
             <div class="slot-card rounded-2xl p-6 flex flex-col space-y-4">
                 <div>
-                    <h3 class="text-lg font-normal text-stone-200">Save Your Signature Sound</h3>
+                    <h3 class="card-title">Save Your Signature Sound</h3>
                     <p class="text-xs text-stone-400 font-light mt-1">Store every setting as a reusable recipe.</p>
                 </div>
 
                 <div class="flex flex-col gap-1 text-xs text-stone-400">
                     <span>Load a saved recipe</span>
-                    <select id="preset-select" class="bg-stone-900 border border-white/10 rounded-lg p-2 text-[11px] text-stone-300 focus:outline-none">
+                    <select id="preset-select">
                         <option value="">[ Select preset... ]</option>
                     </select>
                 </div>
@@ -587,7 +586,7 @@
                     <button id="preset-save-btn" class="px-4 py-2.5 rounded-full border border-emerald-500/30 bg-emerald-950/20 text-emerald-400 text-xs font-medium hover:bg-emerald-950/40 transition-all">Save current</button>
                     <button id="preset-delete-btn" class="px-4 py-2.5 rounded-full border border-white/10 bg-stone-900/60 text-stone-400 text-xs font-medium hover:border-red-500/40 hover:text-red-400 transition-all">Delete selected</button>
                     <button id="preset-export-btn" class="px-4 py-2.5 rounded-full border border-white/10 bg-stone-900/60 text-stone-300 text-xs font-medium hover:bg-stone-800 transition-all">Export .json</button>
-                    <label class="px-4 py-2.5 rounded-full border border-white/10 bg-stone-900/60 text-stone-300 text-xs font-medium hover:bg-stone-800 transition-all cursor-pointer text-center">
+                    <label id="preset-import-label" class="px-4 py-2.5 rounded-full border border-white/10 bg-stone-900/60 text-stone-300 text-xs font-medium hover:bg-stone-800 transition-all cursor-pointer text-center">
                         Import .json
                         <input id="preset-import" type="file" accept="application/json,.json" class="hidden">
                     </label>
@@ -617,7 +616,7 @@
     </div>
 
     <!-- Background Forest Ambient Grid -->
-    <div class="absolute inset-0 bg-[radial-gradient(circle_800px_at_50%_-200px,rgba(16,185,129,0.05),transparent)] pointer-events-none"></div>
+    <div class="page-texture pointer-events-none" aria-hidden="true"></div>
 
     <script>
         // WEB AUDIO CONTEXT ENGINE

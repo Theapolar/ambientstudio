@@ -1,176 +1,832 @@
+/* ============================================================
+   Ambient Studio — matte paper theme
+   Warm light ground, low-chroma moss and clay, no gloss.
+   Tokens first, then components, then a bridge that re-tones the
+   legacy Tailwind utility classes (many are set from JS at runtime,
+   so they have to be handled here rather than in the markup).
+   ============================================================ */
+
+:root {
+    /* Surfaces — warm paper on linen. Three only. */
+    --ground: #efeae0;
+    --card: #f8f5ef;
+    --raised: #fdfbf7;
+    --sunken: #eae4d8;
+    --hover: #e3dcce;
+
+    /* Ink */
+    --ink: #232520;
+    --ink-soft: #4a4b44;
+    --muted: #696658;
+    /* Recessed but still perceivable — state icons need 3:1 (WCAG 1.4.11). */
+    --faint: #8b816d;
+
+    /* Lines */
+    --line: #dbd4c6;
+    --line-strong: #c6bdab;
+
+    /* Accent roles, one job each — so colour always means something:
+         moss  = live / on / selected, and the controls that toggle it
+         clay  = editorial accents and interactive text
+         muted = structural labels, which carry no colour at all
+       Structural labels (eyebrows, brand mark) deliberately dropped moss:
+       when everything is accented, the accent stops carrying information. */
+    --moss: #5c6b52;
+    --moss-deep: #46523e;
+    --moss-tint: #e7eade;
+    /* Clay: the lighter tone for hairlines and rules, the darker for any
+       text or glyph small enough to need 4.5:1. */
+    --clay: #a2765c;
+    --clay-text: #815e4a;
+
+    /* Signal colours, darkened to sit on paper. */
+    --warn: #80621d;
+    --alert: #a6432f;
+
+    /* Spacing scale — 4/8/12/16/24/40/64. Every gap and pad comes from here;
+       the only raw values left are optical nudges on baselines and glyphs. */
+    --s1: .25rem;
+    --s2: .5rem;
+    --s3: .75rem;
+    --s4: 1rem;
+    --s5: 1.5rem;
+    --s6: 2.5rem;
+    --s7: 4rem;
+
+    /* Macro rhythm. Component padding stays on the fixed scale above; the air
+       BETWEEN sections and blocks is fluid, so a phone stays tight while a wide
+       screen opens up. Both interpolate between two steps of the same scale. */
+    --rhythm-section: clamp(var(--s6), 6vw, var(--s7));
+    --rhythm-block: clamp(var(--s5), 3.5vw, var(--s6));
+
+    /* Radii — two for rectangles, one for genuine pills/dots. */
+    --r-sm: .3125rem;
+    --r-md: .625rem;
+    --r-pill: 999px;
+
+    /* Type — three sizes below body, no more. */
+    --t-label: .75rem;
+    --t-body: .875rem;
+    --t-input: 1rem;
+    --track: .16em;
+
+    /* Paper grain. The page layer is multiplied; the soft one is laid straight
+       onto card fills, which is why it needs its own lower-opacity variant. */
+    --grain: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.14'/%3E%3C/svg%3E");
+    --grain-soft: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.055'/%3E%3C/svg%3E");
+}
+
+/* ---------- Ground + paper tooth ---------- */
+
+/* The warm light lives on the body itself: a high wash from the top-left and a
+   faint clay settling bottom-right, so the paper is never a flat fill. */
+body {
+    position: relative;
+    color: var(--ink-soft);
+    background:
+        radial-gradient(120% 80% at 15% -10%, rgba(255, 253, 247, .8), transparent 58%),
+        radial-gradient(95% 75% at 100% 100%, rgba(162, 118, 92, .1), transparent 62%),
+        var(--ground);
+    background-attachment: fixed;
+    /* !important: Tailwind's py-12 is a class, so it outranks a bare element selector. */
+    padding-block: clamp(var(--s6), 8vw, 5rem) !important;
+}
+
+/* Grain sits in its own multiply layer above the wash so it reads as paper
+   fibre rather than haze. Content is z-10, so nothing dirties the type. */
+.page-texture {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    opacity: .55;
+    background-image: var(--grain);
+    background-size: 180px 180px;
+    mix-blend-mode: multiply;
+}
+
 .studio-shell {
     max-width: 72rem;
     margin-inline: auto;
 }
 
+/* Overrides Tailwind's flat space-y-10 with the fluid section rhythm. */
+.studio-shell > * + * { margin-top: var(--rhythm-section) !important; }
+
+/* ---------- Header ---------- */
+
+#app-header {
+    width: min(58rem, 100%);
+    margin-inline: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(15rem, .75fr);
+    align-items: end;
+    gap: clamp(var(--s5), 7vw, var(--s7));
+    padding: var(--s4) 0 var(--s2);
+    text-align: left;
+}
+
+.brand-mark {
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+    color: var(--muted);
+    font-size: var(--t-label);
+    font-weight: 500;
+    letter-spacing: var(--track);
+    text-transform: uppercase;
+}
+
+.brand-mark i {
+    display: inline-block;
+    width: 2.25rem;
+    height: 1px;
+    background: var(--line-strong);
+}
+
+#app-header h1 {
+    max-width: 15ch;
+    margin-top: var(--s4);
+    color: var(--ink);
+    font-family: "Instrument Serif", Georgia, serif;
+    font-size: clamp(3.2rem, 7.4vw, 5.6rem);
+    font-weight: 400;
+    line-height: .96;
+    letter-spacing: -.015em;
+}
+
+.header-note { padding-bottom: var(--s1); }
+
+.header-note-line {
+    display: block;
+    width: 2.5rem;
+    height: 1px;
+    margin-bottom: var(--s4);
+    background: var(--clay);
+}
+
+.header-note p {
+    max-width: 24rem;
+    color: var(--muted);
+    font-size: var(--t-body);
+    line-height: 1.7;
+}
+
+/* Inside the studio the marketing hero steps back to a quiet label. */
+.in-studio #app-header {
+    display: block;
+    padding: 0;
+}
+.in-studio #app-header > p,
+.in-studio #app-header .header-note,
+.in-studio #app-header .brand-mark i { display: none; }
+.in-studio #app-header h1 {
+    max-width: none;
+    margin-top: var(--s2);
+    color: var(--muted);
+    font-family: "DM Sans", sans-serif;
+    font-size: var(--t-body);
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: 0;
+}
+
+/* ---------- Session setup ---------- */
+
 .session-setup {
     max-width: 58rem;
     width: 100%;
     margin-inline: auto;
-    background: linear-gradient(145deg, rgba(16, 185, 129, 0.07), rgba(255, 255, 255, 0.025));
-    border-color: rgba(16, 185, 129, 0.18);
+    background-color: var(--card);
+    background-image: var(--grain-soft);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md) !important;
+    /* Replaces Tailwind's p-6 sm:p-8 — the entry card earns the most air. */
+    padding: clamp(var(--s5), 5vw, var(--s6)) !important;
 }
 
 .eyebrow {
-    color: #34d399;
-    font-size: .67rem;
-    font-weight: 600;
-    letter-spacing: .18em;
+    color: var(--muted);
+    font-size: var(--t-label);
+    font-weight: 500;
+    letter-spacing: var(--track);
     text-transform: uppercase;
 }
 
+/* Was a bordered pill; now quiet marginal type. */
 .step-badge {
     flex: 0 0 auto;
-    color: #a8a29e;
-    background: rgba(0, 0, 0, .18);
-    border: 1px solid rgba(255, 255, 255, .07);
-    border-radius: 999px;
-    font-size: .65rem;
-    padding: .35rem .65rem;
+    color: var(--muted);
+    background: transparent;
+    border: 0;
+    font-size: var(--t-label);
+    letter-spacing: .04em;
+    padding: var(--s1) 0;
 }
 
-.setup-group + .setup-group { margin-top: 1.25rem; }
+.setup-group + .setup-group { margin-top: var(--rhythm-block); }
+
 .setup-group legend {
-    color: #d6d3d1;
-    font-size: .75rem;
-    font-weight: 600;
-    margin-bottom: .55rem;
+    color: var(--ink);
+    font-size: var(--t-label);
+    font-weight: 500;
+    letter-spacing: .03em;
+    margin-bottom: var(--s3);
 }
 
 .choice-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: .5rem;
+    gap: var(--s3);
 }
 
 .choice-grid-wide { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
 .setup-choice {
-    min-height: 4.7rem;
-    padding: .8rem .9rem;
+    min-height: 4.75rem;
+    padding: var(--s3);
     text-align: left;
-    color: #d6d3d1;
-    background: rgba(0, 0, 0, .16);
-    border: 1px solid rgba(255, 255, 255, .08);
-    border-radius: .8rem;
-    transition: border-color .15s ease, background .15s ease, transform .15s ease;
+    color: var(--ink-soft);
+    background: var(--raised);
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    transition: border-color .18s ease, background .18s ease;
 }
 
-.setup-choice:hover { border-color: rgba(52, 211, 153, .45); transform: translateY(-1px); }
-.setup-choice.is-selected { color: #ecfdf5; background: rgba(16, 185, 129, .14); border-color: rgba(52, 211, 153, .65); }
-.setup-choice span { display: block; font-size: .78rem; font-weight: 500; }
-.setup-choice small { display: block; color: #78716c; font-size: .65rem; line-height: 1.35; margin-top: .22rem; }
-.setup-choice.is-selected small { color: #a8a29e; }
-.setup-choice.compact { min-height: 2.8rem; text-align: center; display: grid; place-items: center; padding: .55rem; }
+.setup-choice:hover { border-color: var(--line-strong); background: var(--card); }
+.setup-choice.is-selected {
+    color: var(--ink);
+    background: var(--moss-tint);
+    border-color: var(--moss);
+}
+.setup-choice span { display: block; font-size: var(--t-body); font-weight: 500; }
+.setup-choice small {
+    display: block;
+    color: var(--muted);
+    font-size: var(--t-label);
+    line-height: 1.45;
+    margin-top: var(--s1);
+}
+.setup-choice.compact {
+    min-height: 2.9rem;
+    text-align: center;
+    display: grid;
+    place-items: center;
+    padding: var(--s2);
+}
 
-.setup-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 1.35rem; }
+.setup-columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--rhythm-block);
+    margin-top: var(--rhythm-block);
+}
 .setup-columns .setup-group + .setup-group { margin-top: 0; }
-.setup-actions { display: flex; align-items: center; gap: 1rem; margin-top: 1.8rem; }
-.primary-action { background: #34d399; color: #07110c; border-radius: 999px; font-size: .82rem; font-weight: 650; padding: .85rem 1.35rem; transition: background .15s ease, transform .15s ease; }
-.primary-action:hover { background: #6ee7b7; transform: translateY(-1px); }
-.quiet-action { color: #a8a29e; font-size: .74rem; padding: .65rem .2rem; text-decoration: underline; text-underline-offset: 4px; }
-.quiet-action:hover { color: #e7e5e4; }
+
+.setup-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--s4);
+    margin-top: var(--rhythm-section);
+}
+
+/* Primary action is ink on paper — no accent fill, no pill. */
+.primary-action {
+    color: var(--raised);
+    background: var(--ink);
+    border-radius: var(--r-sm);
+    font-size: var(--t-body);
+    font-weight: 500;
+    letter-spacing: .01em;
+    padding: var(--s3) var(--s5);
+    transition: background .18s ease;
+}
+.primary-action:hover { background: #35382f; }
+
+.quiet-action {
+    color: var(--muted);
+    font-size: var(--t-label);
+    padding: var(--s2) 0;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-color: var(--line-strong);
+}
+.quiet-action:hover { color: var(--ink); text-decoration-color: var(--muted); }
+
+/* ---------- Workspace ---------- */
 
 .studio-workspace { width: 100%; max-width: 58rem; margin-inline: auto; }
-.studio-workspace:not([hidden]) { display: flex; flex-direction: column; gap: 2.5rem; }
-.workspace-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-bottom: 1rem; border-bottom: 1px solid rgba(255,255,255,.07); }
+.studio-workspace:not([hidden]) { display: flex; flex-direction: column; gap: var(--rhythm-section); }
+
+.workspace-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s4);
+    padding-bottom: var(--s5);
+    border-bottom: 1px solid var(--line);
+}
 
 .workspace-nav {
     position: sticky;
-    top: .75rem;
+    top: var(--s3);
     z-index: 20;
     display: flex;
     justify-content: center;
-    gap: .25rem;
+    gap: var(--s1);
     width: fit-content;
     max-width: 100%;
-    margin: -1.5rem auto 0;
-    padding: .35rem;
+    /* Tucks up under the heading. Scales with the section gap it sits in,
+       otherwise widening the rhythm leaves the nav floating. */
+    margin: calc(var(--rhythm-section) * -.6) auto 0;
+    padding: var(--s1);
     overflow-x: auto;
-    background: rgba(6, 9, 7, .88);
-    border: 1px solid rgba(255, 255, 255, .08);
-    border-radius: 999px;
-    backdrop-filter: blur(18px);
+    background: rgba(248, 245, 239, .92);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    backdrop-filter: blur(14px);
 }
 
 .workspace-nav a {
     flex: 0 0 auto;
-    color: #a8a29e;
-    border-radius: 999px;
-    font-size: .67rem;
-    padding: .5rem .75rem;
+    color: var(--muted);
+    border-radius: var(--r-sm);
+    font-size: var(--t-label);
+    padding: var(--s2) var(--s3);
 }
-.workspace-nav a:hover, .workspace-nav a:focus-visible { color: #ecfdf5; background: rgba(16, 185, 129, .14); outline: none; }
+.workspace-nav a:hover,
+.workspace-nav a:focus-visible {
+    color: var(--ink);
+    background: var(--moss-tint);
+    outline: none;
+}
 
 .workspace-section { scroll-margin-top: 5.5rem; }
 .workspace-section[hidden] { display: none; }
-.workspace-section + .workspace-section { padding-top: 2rem; border-top: 1px solid rgba(255, 255, 255, .07); }
-.section-heading { display: grid; grid-template-columns: 2.2rem 1fr; gap: .85rem; margin-bottom: 1.2rem; }
-.section-heading h2 { color: #f5f5f4; font-size: 1.35rem; font-weight: 300; margin-top: .18rem; }
-.section-heading p { max-width: 42rem; color: #78716c; font-size: .75rem; line-height: 1.55; margin-top: .25rem; }
-.section-number::before { display: grid; place-items: center; width: 2rem; height: 2rem; color: #6ee7b7; background: rgba(16,185,129,.1); border: 1px solid rgba(16,185,129,.24); border-radius: 999px; font-size: .7rem; }
-#workspace-narration .section-number::before { content: '1'; }
-#workspace-soundscape .section-number::before { content: '2'; }
-#workspace-moments .section-number::before { content: '3'; }
-#workspace-output .section-number::before { content: '4'; }
-.section-content { display: flex; flex-direction: column; gap: 1.25rem; }
+.workspace-section + .workspace-section {
+    padding-top: var(--rhythm-section);
+    border-top: 1px solid var(--line);
+}
 
-#card-narration { border-color: rgba(52, 211, 153, .24); background: linear-gradient(145deg, rgba(16, 185, 129, .07), rgba(255,255,255,.025)); }
+.section-heading {
+    display: grid;
+    grid-template-columns: 1.75rem 1fr;
+    gap: var(--s3);
+    margin-bottom: var(--rhythm-block);
+}
+.section-heading h2 {
+    color: var(--ink);
+    font-family: "Instrument Serif", Georgia, serif;
+    font-size: 1.65rem;
+    font-weight: 400;
+    letter-spacing: -.01em;
+    margin-top: -.1rem;
+}
+.section-heading p {
+    max-width: 42rem;
+    color: var(--muted);
+    font-size: var(--t-body);
+    line-height: 1.6;
+    margin-top: var(--s2);
+}
+
+/* Plain numerals, no ring. */
+.section-number::before {
+    display: block;
+    padding-top: .3rem;
+    color: var(--clay-text);
+    font-family: "Instrument Serif", Georgia, serif;
+    font-size: 1.1rem;
+    letter-spacing: .02em;
+}
+#workspace-soundscape .section-number::before { content: '01'; }
+#workspace-narration .section-number::before { content: '02'; }
+#workspace-moments .section-number::before { content: '03'; }
+#workspace-output .section-number::before { content: '04'; }
+
+.section-content { display: flex; flex-direction: column; gap: var(--rhythm-block); }
+
+#card-narration {
+    background: var(--raised);
+    border-color: var(--line-strong);
+}
 #studio-transport { margin-top: 0; }
-.transport-secondary { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5rem; margin-top: -.4rem; }
-.moment-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; align-items: start; }
+
+.transport-secondary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s2);
+    margin-top: 0;
+}
+
+.moment-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s5);
+    align-items: start;
+}
 .moment-grid > .moment-card:last-child { grid-column: 1 / -1; }
 
-/* Collapsed sound picker: shows the chosen sound, opens the library on demand. */
-.sound-picker { border: 1px solid rgba(255, 255, 255, .08); border-radius: .8rem; background: rgba(0, 0, 0, .16); margin-bottom: .75rem; }
-.sound-picker summary { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .65rem .85rem; cursor: pointer; list-style: none; }
+/* ---------- Collapsed sound picker ---------- */
+
+.sound-picker {
+    background: var(--raised);
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    margin-bottom: var(--s3);
+}
+.sound-picker summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s3);
+    padding: var(--s2) var(--s3);
+    cursor: pointer;
+    list-style: none;
+}
 .sound-picker summary::-webkit-details-marker { display: none; }
-.sound-picker-current { font-size: .78rem; color: #78716c; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sound-picker.has-sound .sound-picker-current { color: #ecfdf5; }
-.sound-picker-cta { flex: 0 0 auto; color: #6ee7b7; font-size: .68rem; }
-.sound-picker[open] .sound-picker-cta { color: #a8a29e; }
+.sound-picker-current {
+    font-size: var(--t-body);
+    color: var(--muted);
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.sound-picker.has-sound .sound-picker-current { color: var(--ink); }
+.sound-picker-cta { flex: 0 0 auto; color: var(--clay-text); font-size: var(--t-label); }
+.sound-picker[open] .sound-picker-cta { color: var(--muted); }
 .sound-picker summary:hover .sound-picker-cta { text-decoration: underline; text-underline-offset: 3px; }
-.sound-picker-body { padding: .25rem .85rem .85rem; border-top: 1px solid rgba(255, 255, 255, .06); }
-.sound-picker-body .lib-list { max-height: 13rem; margin: .6rem 0 0; }
-.sound-picker-body .seg { margin-top: .6rem; }
-.sound-picker-upload { margin-top: .6rem; }
+.sound-picker-body {
+    padding: 0 var(--s3) var(--s3);
+    border-top: 1px solid var(--line);
+}
+.sound-picker-body .lib-list { max-height: 13rem; margin: var(--s3) 0 0; }
+.sound-picker-body .seg { margin-top: var(--s3); }
+.sound-picker-upload { margin-top: var(--s3); }
 
-/* Optional cards rest as a compact title + On/Off row. */
-.moment-card { background: rgba(255, 255, 255, .03); border: 1px solid rgba(255, 255, 255, .05); border-radius: 1rem; }
-.moment-card summary { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .85rem 1.1rem; cursor: pointer; list-style: none; }
+/* ---------- Optional "moment" cards ---------- */
+
+.moment-card {
+    background-color: var(--card);
+    background-image: var(--grain-soft);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+}
+.moment-card summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s3);
+    padding: var(--s3) var(--s4);
+    cursor: pointer;
+    list-style: none;
+}
 .moment-card summary::-webkit-details-marker { display: none; }
-.moment-title { color: #d6d3d1; font-size: .85rem; }
-.moment-status { flex: 0 0 auto; color: #78716c; border: 1px solid rgba(255, 255, 255, .08); border-radius: 999px; font-size: .65rem; padding: .16rem .6rem; }
-.moment-card.is-on .moment-status { color: #6ee7b7; border-color: rgba(52, 211, 153, .4); background: rgba(16, 185, 129, .08); }
-.moment-card > .slot-card { background: transparent; border: 0; box-shadow: none; backdrop-filter: none; border-radius: 0; padding: .25rem 1.1rem 1.1rem; }
+/* Mirrors the card's h3 text, so it takes the same serif voice. */
+.moment-title {
+    color: var(--ink);
+    font-family: "Instrument Serif", Georgia, serif;
+    font-size: 1.15rem;
+    letter-spacing: -.01em;
+}
+.moment-status {
+    flex: 0 0 auto;
+    color: var(--muted);
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    font-size: var(--t-label);
+    padding: var(--s1) var(--s2);
+}
+.moment-card.is-on .moment-status {
+    color: var(--moss-deep);
+    border-color: var(--moss);
+    background: var(--moss-tint);
+}
+.moment-card > .slot-card {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+    border-radius: 0;
+    padding: 0 var(--s4) var(--s4);
+}
 
-/* Mini play/pause in the sticky nav. */
-.nav-play { flex: 0 0 auto; display: grid; place-items: center; width: 1.9rem; height: 1.9rem; margin-right: .15rem; border-radius: 999px; background: #34d399; color: #07110c; font-size: .6rem; transition: background .15s ease; }
-.nav-play:hover { background: #6ee7b7; }
+/* ---------- Mini transport in the sticky nav ---------- */
 
-/* Once inside the studio the marketing hero steps back. */
-.in-studio #app-header > p, .in-studio #app-header > span { display: none; }
-.in-studio #app-header h1 { font-size: 1rem; opacity: .55; }
+.nav-play {
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 1.9rem;
+    height: 1.9rem;
+    margin-right: var(--s1);
+    border-radius: var(--r-pill);
+    background: var(--ink);
+    color: var(--raised);
+    font-size: .6rem;
+    transition: background .18s ease;
+}
+.nav-play:hover { background: #35382f; }
+.nav-play.is-playing { background: var(--moss); }
 
-/* Legibility floor and keyboard focus. */
-[class*="text-[10px]"] { font-size: .72rem !important; }
-button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visible, select:focus-visible, label:focus-visible {
-    outline: 2px solid rgba(52, 211, 153, .65);
+/* ---------- Disclosures ---------- */
+
+.advanced-controls {
+    margin-top: 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    padding: var(--s2) 0;
+}
+.advanced-controls summary,
+.status-details summary {
+    color: var(--muted);
+    cursor: pointer;
+    font-size: var(--t-label);
+    list-style: none;
+}
+.advanced-controls summary::-webkit-details-marker,
+.status-details summary::-webkit-details-marker { display: none; }
+.advanced-controls summary::after,
+.status-details summary::after { content: '+'; float: right; color: var(--clay-text); }
+.advanced-controls[open] summary::after,
+.status-details[open] summary::after { content: '−'; }
+.advanced-controls[open] summary { margin-bottom: var(--s3); }
+.status-details { border-top: 1px solid var(--line); padding-top: var(--s3); }
+.status-details #console-box { margin-top: var(--s3); }
+
+.optional-label {
+    display: inline-block;
+    margin-left: var(--s1);
+    color: var(--clay-text);
+    font-size: var(--t-label);
+    font-style: normal;
+    font-weight: 500;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+
+/* Card titles carry the serif inside the studio, so it isn't only a
+   marketing voice on the way in. Slightly smaller than a section h2 so the
+   hierarchy still reads: page > section > card. */
+.card-title {
+    color: var(--ink);
+    font-family: "Instrument Serif", Georgia, serif;
+    font-size: 1.3rem;
+    font-weight: 400;
+    line-height: 1.15;
+    letter-spacing: -.01em;
+}
+
+/* ============================================================
+   Studio interior — the controls you actually spend time with.
+   Settings read as a quiet list separated by hairlines, not as a
+   stack of boxes each with its own fill and border.
+   ============================================================ */
+
+.field-list {
+    display: flex;
+    flex-direction: column;
+    margin-top: var(--s2);
+}
+
+/* Label left, control right, one hairline between. No fill, no box. */
+.field-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s3);
+    padding: var(--s2) 0;
+    border-bottom: 1px solid var(--line);
+    color: var(--muted);
+    font-size: var(--t-label);
+}
+.field-list > .field-row:last-child { border-bottom: 0; }
+label.field-row { cursor: pointer; }
+label.field-row:hover { color: var(--ink-soft); }
+
+/* Toggles that sit inside a grid, where a hairline would cut across the
+   columns. Same type and rhythm as .field-row, just no rule. */
+.field-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s3);
+    padding: var(--s2) 0;
+    color: var(--muted);
+    font-size: var(--t-label);
+    cursor: pointer;
+}
+.field-toggle:hover { color: var(--ink-soft); }
+
+input[type="checkbox"] {
+    flex: 0 0 auto;
+    width: 1rem;
+    height: 1rem;
+    accent-color: var(--moss);
+    cursor: pointer;
+}
+
+/* ---------- Sliders ---------- */
+/* A hairline track with a small moss thumb, rather than a chunky filled bar.
+   The Tailwind utilities were stripped from the markup, so no !important is
+   needed here — and the 1.25rem height gives a comfortable hit area on a
+   2px track. */
+input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 1.25rem;
+    background: transparent;
+    cursor: pointer;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+    height: 2px;
+    background: var(--faint);
+    border-radius: var(--r-pill);
+}
+input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: .75rem;
+    height: .75rem;
+    /* centres a 12px thumb on a 2px track */
+    margin-top: -.3125rem;
+    background: var(--moss);
+    border: 0;
+    border-radius: var(--r-pill);
+}
+input[type="range"]:hover::-webkit-slider-thumb { background: var(--moss-deep); }
+input[type="range"]::-moz-range-track {
+    height: 2px;
+    background: var(--faint);
+    border-radius: var(--r-pill);
+}
+input[type="range"]::-moz-range-progress {
+    height: 2px;
+    background: var(--moss);
+    border-radius: var(--r-pill);
+}
+input[type="range"]::-moz-range-thumb {
+    width: .75rem;
+    height: .75rem;
+    background: var(--moss);
+    border: 0;
+    border-radius: var(--r-pill);
+}
+input[type="range"]:hover::-moz-range-thumb { background: var(--moss-deep); }
+
+/* ---------- Focus ---------- */
+
+button:focus-visible,
+a:focus-visible,
+summary:focus-visible,
+input:focus-visible,
+select:focus-visible,
+label:focus-visible {
+    outline: 2px solid var(--moss);
     outline-offset: 2px;
 }
 
-.advanced-controls { margin-top: .1rem; border-top: 1px solid rgba(255,255,255,.06); border-bottom: 1px solid rgba(255,255,255,.06); padding: .55rem 0; }
-.advanced-controls summary, .status-details summary { color: #a8a29e; cursor: pointer; font-size: .68rem; list-style: none; }
-.advanced-controls summary::-webkit-details-marker, .status-details summary::-webkit-details-marker { display: none; }
-.advanced-controls summary::after, .status-details summary::after { content: '+'; float: right; color: #34d399; }
-.advanced-controls[open] summary::after, .status-details[open] summary::after { content: '−'; }
-.advanced-controls[open] summary { margin-bottom: .6rem; }
-.status-details { border-top: 1px solid rgba(255,255,255,.06); padding-top: .75rem; }
-.status-details #console-box { margin-top: .65rem; }
+/* ============================================================
+   Bridge: re-tone the legacy Tailwind utilities for paper.
+   Several of these are applied from JS at runtime, so the mapping
+   lives here rather than in the markup.
+   ============================================================ */
+
+/* Text */
+.text-slate-200,
+.text-stone-300,
+.text-stone-200 { color: var(--ink-soft) !important; }
+.text-stone-100 { color: var(--ink) !important; }
+.text-stone-400,
+.text-stone-500,
+.text-stone-700 { color: var(--muted) !important; }
+.text-stone-600 { color: var(--faint) !important; }
+.text-slate-950 { color: var(--raised) !important; }
+.hover\:text-stone-200:hover { color: var(--ink) !important; }
+
+.text-emerald-500,
+.text-emerald-400,
+.text-emerald-300,
+.text-emerald-400\/85 { color: var(--moss) !important; }
+.hover\:text-emerald-400:hover,
+.hover\:text-emerald-300:hover { color: var(--moss-deep) !important; }
+
+.text-yellow-400 { color: var(--warn) !important; }
+.text-red-400 { color: var(--alert) !important; }
+.hover\:text-red-400:hover { color: var(--alert) !important; }
+
+/* Surfaces */
+.bg-stone-900,
+.bg-stone-900\/60,
+.bg-stone-950\/40,
+.bg-black\/60 { background-color: var(--sunken) !important; }
+.bg-stone-800 { background-color: var(--hover) !important; }
+.hover\:bg-stone-800:hover { background-color: var(--hover) !important; }
+/* Harmoniser status dots — three perceivable steps, each >=3:1 on paper. */
+.bg-stone-700 { background-color: var(--faint) !important; }
+.bg-stone-500 { background-color: var(--muted) !important; }
+
+/* Emerald fills become ink (primary) or moss tint (secondary). */
+.bg-emerald-500 { background-color: var(--ink) !important; }
+.hover\:bg-emerald-400:hover { background-color: #35382f !important; }
+.bg-emerald-400 { background-color: var(--moss) !important; }
+.bg-emerald-950\/20,
+.hover\:bg-emerald-950\/40:hover { background-color: var(--moss-tint) !important; }
+
+/* Lines */
+.border-white\/10,
+.border-white\/5 { border-color: var(--line) !important; }
+.border-stone-700 { border-color: var(--line-strong) !important; }
+.border-emerald-500,
+.border-emerald-500\/30 { border-color: var(--moss) !important; }
+.hover\:border-emerald-500\/40:hover,
+.hover\:border-emerald-500\/50:hover,
+.focus\:border-emerald-500\/40:focus { border-color: var(--moss) !important; }
+.hover\:border-red-500\/40:hover { border-color: var(--alert) !important; }
+
+.accent-emerald-500 { accent-color: var(--moss) !important; }
+input[type="range"] { accent-color: var(--moss) !important; }
+
+/* No gloss. */
+.shadow-lg { box-shadow: none !important; }
+
+/* Fields lift slightly off the paper. The border is the only thing identifying
+   them as controls, so it carries the 3:1 minimum (WCAG 1.4.11) rather than the
+   softer --line used for decorative rules. These now style the elements
+   directly — the utility classes were stripped from the markup, so there is no
+   .bg-stone-900 left to outrank them. */
+select,
+input[type="number"],
+input[type="text"] {
+    color: var(--ink);
+    background-color: var(--raised);
+    border: 1px solid var(--faint);
+    border-radius: var(--r-sm);
+    padding: var(--s1) var(--s2);
+    max-width: 100%;
+}
+
+/* 14px for selects — a native picker doesn't zoom, and 16px option text
+   clips in the narrow grid columns. */
+select { font-size: var(--t-body); }
+
+/* 16px on typed fields keeps iOS from zooming the viewport on focus. */
+input[type="number"],
+input[type="text"] { font-size: var(--t-input); }
+
+/* Collapse Tailwind's four rectangle radii onto the two in the system:
+   small for controls and inner rows, medium for cards and panels.
+   rounded-full is left alone — it still serves dots and tag chips. */
+.rounded-lg,
+.rounded-xl { border-radius: var(--r-sm) !important; }
+.rounded-2xl,
+.rounded-3xl { border-radius: var(--r-md) !important; }
+
+/* Flatten the remaining pills on rectangular controls. */
+#master-play,
+#render-btn,
+#license-unlock-btn,
+#drift-btn,
+#shuffle-btn,
+/* Built in JS by copying #shuffle-btn's classes, so it inherits rounded-full
+   and needs listing here too. */
+#curated-variation-btn,
+#pulse-toggle,
+#voice-play-btn,
+#preset-save-btn,
+#preset-delete-btn,
+#preset-export-btn,
+#preset-import-label { border-radius: var(--r-sm) !important; }
+#master-play,
+#render-btn { letter-spacing: .01em; }
+
+/* Type floor: collapse the eleven sub-14px sizes to the scale. */
+[class*="text-[10px]"],
+[class*="text-[11px]"],
+.text-xs { font-size: var(--t-label) !important; }
+.text-sm { font-size: var(--t-body) !important; }
+.text-2xl {
+    font-family: "Instrument Serif", Georgia, serif;
+    font-size: 1.65rem !important;
+    font-weight: 400 !important;
+    letter-spacing: -.01em;
+}
+
+/* ---------- Responsive ---------- */
 
 @media (max-width: 700px) {
+    #app-header {
+        grid-template-columns: 1fr;
+        gap: var(--s5);
+        padding-top: 0;
+    }
+    #app-header h1 { font-size: clamp(2.9rem, 13vw, 4.4rem); }
+    .header-note { max-width: 22rem; }
     .choice-grid-wide { grid-template-columns: 1fr 1fr; }
-    .setup-columns { grid-template-columns: 1fr; gap: 1.2rem; }
+    .setup-columns { grid-template-columns: 1fr; gap: var(--s5); }
     .setup-columns .setup-group + .setup-group { margin-top: 0; }
     .setup-actions { align-items: stretch; flex-direction: column; text-align: center; }
     .workspace-heading { align-items: flex-start; }
@@ -182,4 +838,13 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
 @media (max-width: 430px) {
     .choice-grid-wide { grid-template-columns: 1fr; }
     .step-badge { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+    }
 }
