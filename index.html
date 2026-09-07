@@ -125,7 +125,7 @@
             <fieldset class="setup-group">
                 <legend>Session type</legend>
                 <div class="choice-grid choice-grid-wide" data-choice-group="session-type">
-                    <button type="button" class="setup-choice is-selected" data-value="guided" aria-pressed="true"><span>Guided meditation</span><small>Voice, music and automatic ducking</small></button>
+                    <button type="button" class="setup-choice is-selected" data-value="guided" aria-pressed="true"><span>Guided meditation</span><small>Your voice with a gentle background</small></button>
                     <button type="button" class="setup-choice" data-value="sleep" aria-pressed="false"><span>Sleep journey</span><small>Deep, slow and softly evolving</small></button>
                     <button type="button" class="setup-choice" data-value="breathwork" aria-pressed="false"><span>Breathwork</span><small>Grounded with a gentle pulse</small></button>
                     <button type="button" class="setup-choice" data-value="yoga" aria-pressed="false"><span>Yoga nidra</span><small>Spacious, warm and immersive</small></button>
@@ -175,7 +175,7 @@
             <button id="master-play" class="w-full sm:w-auto px-8 py-4 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold tracking-wide flex items-center justify-center gap-3 shadow-lg transition-all duration-300 hover:scale-102 active:scale-98">
                 <svg id="play-icon" class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
                 <svg id="pause-icon" class="w-5 h-5 fill-current hidden" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
-                <span id="play-btn-text">Start Soundstage</span>
+                <span id="play-btn-text">Play soundscape</span>
             </button>
 
             <!-- Auto-Drift Mode Button -->
@@ -183,7 +183,7 @@
                 <svg class="w-4 h-4 fill-none stroke-current" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 12c0-1.232-.046-2.453-.138-3.662a4.006 4.006 0 00-3.7-3.7 48.656 48.656 0 00-7.324 0 4.006 4.006 0 00-3.7 3.7c-.017.22-.032.441-.046.662M19.5 12l3-3m-3 3l-3-3M4.5 12l-3 3m3-3l3 3m1.5-6.662a48.524 48.524 0 017.324 0M5.138 15.662a4.006 4.006 0 003.7 3.7 48.656 48.656 0 007.324 0 4.006 4.006 0 003.7-3.7m-14.648 0l-3-3m3 3l3-3" />
                 </svg>
-                <span id="drift-btn-text">Enable Auto-Drift</span>
+                <span id="drift-btn-text">Slowly vary the mix</span>
             </button>
 
         </div>
@@ -203,7 +203,7 @@
             <div id="card-synth" class="slot-card rounded-2xl p-6 flex flex-col justify-between space-y-4 slot-active">
                 <div>
                     <div class="flex justify-between items-center mb-3">
-                        <h3 class="card-title">Background Pad</h3>
+                        <h3 class="card-title">Background tone</h3>
                         <span id="tuning-label" class="text-xs text-stone-500">432Hz</span>
                     </div>
 
@@ -211,7 +211,7 @@
                     <div class="field-list">
                         <!-- Timbre Select -->
                         <div class="field-row">
-                            <span>Pad Timbre</span>
+                            <span>Tone character</span>
                             <select id="synth-timbre">
                                 <option value="sine">Velvet Sine (Warm)</option>
                                 <option value="triangle">Breathy Pipe (Triangle)</option>
@@ -221,7 +221,7 @@
 
                         <!-- Solfeggio / Tuning Select -->
                         <div class="field-row">
-                            <span>Base Tuning</span>
+                            <span>Tuning</span>
                             <select id="synth-tuning">
                                 <option value="432">432 Hz (Cosmic Harmony)</option>
                                 <option value="528">528 Hz (Transformation)</option>
@@ -231,7 +231,7 @@
 
                         <!-- Motion Mode Select -->
                         <div class="field-row">
-                            <span>Movement Mode</span>
+                            <span>Movement</span>
                             <select id="synth-movement">
                                 <option value="deepbass" selected>Deep Bass Swells (Warm)</option>
                                 <option value="swells">Serene Swells (Chords)</option>
@@ -242,7 +242,7 @@
                 </div>
                 <div class="space-y-2 mt-auto pt-2">
                     <div class="flex justify-between text-xs text-stone-400">
-                        <span>Pad Level</span>
+                        <span>Volume</span>
                         <span id="val-synth">45%</span>
                     </div>
                     <input id="vol-synth" type="range" min="0" max="100" value="45">
@@ -253,7 +253,7 @@
             <div id="card-1" class="slot-card rounded-2xl p-6 flex flex-col justify-between space-y-4">
                 <div>
                     <div class="flex justify-between items-center mb-3">
-                        <h3 class="card-title">Nature Loop</h3>
+                        <h3 class="card-title">Nature sounds</h3>
                         <div class="flex items-center gap-2">
                             <button id="lock-1" class="text-stone-600 hover:text-emerald-400 transition-colors text-xs leading-none" title="Lock this layer so Shuffle keeps it" aria-label="Lock this layer so Shuffle keeps it">🔓</button>
                             <span id="status-1" class="text-[10px] text-stone-500">Empty</span>
@@ -274,7 +274,7 @@
                 </div>
                 <div class="space-y-2 mt-auto pt-4">
                     <div class="flex justify-between text-xs text-stone-400">
-                        <span>Layer Level</span>
+                        <span>Volume</span>
                         <span id="val-1">50%</span>
                     </div>
                     <input id="vol-1" type="range" min="0" max="100" value="50">
@@ -285,7 +285,7 @@
             <div id="card-2" class="slot-card rounded-2xl p-6 flex flex-col justify-between space-y-4">
                 <div>
                     <div class="flex justify-between items-center mb-3">
-                        <h3 class="card-title">Organic Texture</h3>
+                        <h3 class="card-title">Atmosphere</h3>
                         <div class="flex items-center gap-2">
                             <button id="lock-2" class="text-stone-600 hover:text-emerald-400 transition-colors text-xs leading-none" title="Lock this layer so Shuffle keeps it" aria-label="Lock this layer so Shuffle keeps it">🔓</button>
                             <span id="status-2" class="text-[10px] text-stone-500">Empty</span>
@@ -306,7 +306,7 @@
                 </div>
                 <div class="space-y-2 mt-auto pt-4">
                     <div class="flex justify-between text-xs text-stone-400">
-                        <span>Layer Level</span>
+                        <span>Volume</span>
                         <span id="val-2">50%</span>
                     </div>
                     <input id="vol-2" type="range" min="0" max="100" value="50">
@@ -317,7 +317,7 @@
             <div id="card-3" class="slot-card rounded-2xl p-6 flex flex-col justify-between space-y-4">
                 <div>
                     <div class="flex justify-between items-center mb-3">
-                        <h3 class="card-title">Melody Spark</h3>
+                        <h3 class="card-title">Music</h3>
                         <div class="flex items-center gap-2">
                             <button id="lock-3" class="text-stone-600 hover:text-emerald-400 transition-colors text-xs leading-none" title="Lock this layer so Shuffle keeps it" aria-label="Lock this layer so Shuffle keeps it">🔓</button>
                             <span id="status-3" class="text-[10px] text-stone-500">Empty</span>
@@ -326,7 +326,7 @@
 
                     <!-- Sound Library Dropdown -->
                     <select id="library-select-3" class="hidden">
-                        <option value="">[ Select Melody Spark... ]</option>
+                        <option value="">[ Select Music... ]</option>
                     </select>
                     <div id="spark-tags" class="seg" style="margin-bottom:8px;"></div>
                     <div id="library-list-3" class="lib-list"></div>
@@ -355,7 +355,7 @@
                 </div>
                 <div class="space-y-2 mt-auto pt-4">
                     <div class="flex justify-between text-xs text-stone-400">
-                        <span>Layer Level</span>
+                        <span>Volume</span>
                         <span id="val-3">50%</span>
                     </div>
                     <input id="vol-3" type="range" min="0" max="100" value="50">
@@ -369,7 +369,7 @@
             <div class="flex justify-between items-start gap-4">
                 <div>
                     <span class="eyebrow">Pulse Engine</span>
-                    <h3 class="card-title mt-2">Warm Sub-Bass Pulse</h3>
+                    <h3 class="card-title mt-2">Pulse</h3>
                     <p class="text-xs text-stone-400 font-light mt-1">Slow, deep beats beneath your mix — synthesized, so always in tune.</p>
                 </div>
                 <button id="pulse-toggle" class="shrink-0 px-5 py-2.5 rounded-full border border-emerald-500/30 bg-emerald-950/20 text-emerald-400 text-xs font-semibold tracking-wide hover:bg-emerald-950/40 transition-all">Enable Pulse</button>
@@ -484,7 +484,7 @@
                     <input id="voice-level" type="range" min="0" max="100" value="90">
                 </div>
                 <div class="flex flex-col gap-1 text-xs text-stone-400">
-                    <span>Music ducks (−<span id="voice-duck-val">55</span>%)</span>
+                    <span>Lower music during speech (−<span id="voice-duck-val">55</span>%)</span>
                     <input id="voice-duck" type="range" min="0" max="90" value="55">
                 </div>
             </div>
@@ -500,8 +500,8 @@
             <!-- Render / Export Panel -->
             <div class="slot-card rounded-2xl p-6 flex flex-col space-y-4">
                 <div>
-                    <h3 class="card-title">Render Session Track</h3>
-                    <p class="text-xs text-stone-400 font-light mt-1">A fast, offline render of your current mix.</p>
+                    <h3 class="card-title">Download your audio</h3>
+                    <p class="text-xs text-stone-400 font-light mt-1">Save your mix as an audio file.</p>
                 </div>
 
                 <!-- License / unlock bar -->
@@ -557,13 +557,13 @@
                 </div>
 
                 <label class="field-toggle">
-                    <span>Normalize level (peak to −1 dB)</span>
+                    <span>Balance overall volume</span>
                     <input id="render-normalize" type="checkbox" checked class="accent-emerald-500 w-4 h-4">
                 </label>
 
                 <button id="render-btn" class="w-full px-6 py-3 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold tracking-wide flex items-center justify-center gap-2 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed">
                     <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z"/></svg>
-                    <span id="render-btn-text">Render &amp; Download</span>
+                    <span id="render-btn-text">Download free 60-second preview</span>
                 </button>
                 <div id="render-progress" class="text-[10px] text-stone-500 text-center min-h-[14px]"></div>
             </div>
@@ -571,8 +571,8 @@
             <!-- Preset Panel -->
             <div class="slot-card rounded-2xl p-6 flex flex-col space-y-4">
                 <div>
-                    <h3 class="card-title">Save Your Signature Sound</h3>
-                    <p class="text-xs text-stone-400 font-light mt-1">Store every setting as a reusable recipe.</p>
+                    <h3 class="card-title">Saved mixes</h3>
+                    <p class="text-xs text-stone-400 font-light mt-1">Keep your settings to use again.</p>
                 </div>
 
                 <div class="flex flex-col gap-1 text-xs text-stone-400">
@@ -585,9 +585,9 @@
                 <div class="grid grid-cols-2 gap-3">
                     <button id="preset-save-btn" class="px-4 py-2.5 rounded-full border border-emerald-500/30 bg-emerald-950/20 text-emerald-400 text-xs font-medium hover:bg-emerald-950/40 transition-all">Save current</button>
                     <button id="preset-delete-btn" class="px-4 py-2.5 rounded-full border border-white/10 bg-stone-900/60 text-stone-400 text-xs font-medium hover:border-red-500/40 hover:text-red-400 transition-all">Delete selected</button>
-                    <button id="preset-export-btn" class="px-4 py-2.5 rounded-full border border-white/10 bg-stone-900/60 text-stone-300 text-xs font-medium hover:bg-stone-800 transition-all">Export .json</button>
+                    <button id="preset-export-btn" class="px-4 py-2.5 rounded-full border border-white/10 bg-stone-900/60 text-stone-300 text-xs font-medium hover:bg-stone-800 transition-all">Download settings</button>
                     <label id="preset-import-label" class="px-4 py-2.5 rounded-full border border-white/10 bg-stone-900/60 text-stone-300 text-xs font-medium hover:bg-stone-800 transition-all cursor-pointer text-center">
-                        Import .json
+                        Load settings file
                         <input id="preset-import" type="file" accept="application/json,.json" class="hidden">
                     </label>
                 </div>
@@ -1316,10 +1316,10 @@
                     
                     playIcon.classList.remove('hidden');
                     pauseIcon.classList.add('hidden');
-                    playBtnText.innerText = "Start Soundstage";
+                    playBtnText.innerText = "Play soundscape";
                     
                     driftBtn.classList.remove('drift-glowing');
-                    driftBtnText.innerText = "Enable Auto-Drift";
+                    driftBtnText.innerText = "Slowly vary the mix";
                     
                     clearInterval(chordInterval);
                     clearInterval(driftInterval);
@@ -1370,7 +1370,7 @@
                     isPlaying = true;
                     playIcon.classList.add('hidden');
                     pauseIcon.classList.remove('hidden');
-                    playBtnText.innerText = "Pause Soundstage";
+                    playBtnText.innerText = "Pause soundscape";
                     
                     // Build audio Context
                     initAudio();
@@ -1421,13 +1421,13 @@
             if (isDrifting) {
                 isDrifting = false;
                 driftBtn.classList.remove('drift-glowing');
-                driftBtnText.innerText = "Enable Auto-Drift";
+                driftBtnText.innerText = "Slowly vary the mix";
                 clearInterval(driftInterval);
                 logMsg("Auto-Drift disabled. Custom sliders are active.");
             } else {
                 isDrifting = true;
                 driftBtn.classList.add('drift-glowing');
-                driftBtnText.innerText = "Auto-Drifting Active!";
+                driftBtnText.innerText = "Mix variation on";
                 runAutoDrift();
             }
         });
@@ -1874,7 +1874,7 @@
             renderBtn.disabled = true;
             const loadedSlots = slots.filter(s => s.audioBuffer).length;
             renderProgress.textContent = `Rendering ${Math.round(duration/60)} min (${loadedSlots} sample layer${loadedSlots===1?'':'s'} + pad)...`;
-            renderBtnText.textContent = 'Rendering...';
+            renderBtnText.textContent = 'Preparing audio...';
             logMsg(`Offline render started: ${duration}s, fades ${fadeIn}/${fadeOut}s, drift ${isDrifting ? 'on' : 'off'}.`);
 
             try {
@@ -1902,7 +1902,7 @@
                 logMsg('Render error: ' + e.message, true);
             } finally {
                 renderBtn.disabled = false;
-                renderBtnText.textContent = 'Render & Download';
+                renderBtnText.textContent = isLicensed ? 'Download audio' : 'Download free 60-second preview';
             }
         });
 
@@ -2047,6 +2047,8 @@
                 document.getElementById('render-normalize').checked = !!p.render.normalize;
             }
 
+            applyLicenseState();
+            document.dispatchEvent(new Event("studio-mix-change"));
             logMsg(`Preset "${p.name}" loaded.`);
             if (needCustom.length) {
                 logMsg(`Note: ${needCustom.join(', ')} used a custom uploaded file — please re-add it manually.`, true);
@@ -2493,6 +2495,8 @@
         const renderLengthSelect = document.getElementById('render-length');
 
         function applyLicenseState() {
+            renderBtnText.textContent = isLicensed ? 'Download audio' : 'Download free 60-second preview';
+            document.dispatchEvent(new Event('studio-license-change'));
             // Lock every export length except 60s when unlicensed
             Array.from(renderLengthSelect.options).forEach(opt => {
                 if (opt.value !== '60') opt.disabled = !isLicensed;

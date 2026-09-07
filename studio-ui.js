@@ -106,7 +106,8 @@
         const palette = curated?.moods?.[mood];
         if (!profile || !palette) return;
 
-        setControl('render-length', length, false);
+        const lengthOption = document.querySelector(`#render-length option[value="${length}"]`);
+        setControl('render-length', lengthOption && !lengthOption.disabled ? length : '60', false);
         setControl('synth-timbre', palette.timbre);
         setControl('synth-tuning', '432');
         setControl('synth-movement', profile.movement);
@@ -147,9 +148,10 @@
         lastVariation = chosen.join('|');
         workspace.dataset.presetDrift = String(profile.drift);
 
-        title.textContent = `${labels[type]} · ${Number(length) / 60} minutes · ${mood}`;
+        title.textContent = `${labels[type]} · ${mood}`;
         const narrationSection = document.getElementById('workspace-narration');
-        if (narrationSection) narrationSection.hidden = type === 'ambient';
+        if (narrationSection) narrationSection.hidden = false;
+        document.dispatchEvent(new Event("studio-mix-change"));
         if (reveal) revealWorkspace();
         const variationButton = document.getElementById('curated-variation-btn');
         if (variationButton) {
@@ -186,7 +188,7 @@
         if (workspace.dataset.presetDrift !== 'true') return;
         const playText = document.getElementById('play-btn-text')?.textContent;
         const driftText = document.getElementById('drift-btn-text')?.textContent;
-        if (playText === 'Pause Soundstage' && driftText === 'Enable Auto-Drift') {
+        if (playText === 'Pause soundscape' && driftText === 'Slowly vary the mix') {
             document.getElementById('drift-btn')?.click();
         }
     });

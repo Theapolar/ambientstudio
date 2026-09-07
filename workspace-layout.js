@@ -136,7 +136,7 @@
     if (harmonizerRow && sparkPicker && !harmonizerRow.contains(sparkPicker)) {
         const advanced = document.createElement('details');
         advanced.className = 'advanced-controls';
-        advanced.innerHTML = '<summary>Harmonizer</summary>';
+        advanced.innerHTML = '<summary>Pitch matching</summary>';
         advanced.appendChild(harmonizerRow);
         if (harmonizerBadge) advanced.appendChild(harmonizerBadge);
         sparkPicker.after(advanced);
@@ -200,7 +200,7 @@
     if (padCard && padControls && padLevel && !padControls.contains(padLevel)) {
         const advanced = document.createElement('details');
         advanced.className = 'advanced-controls';
-        advanced.innerHTML = '<summary>Pad settings</summary>';
+        advanced.innerHTML = '<summary>Tone settings</summary>';
         advanced.appendChild(padControls);
         padCard.insertBefore(advanced, padLevel);
     }
@@ -235,4 +235,69 @@
         new MutationObserver(sync).observe(playText, { childList: true, characterData: true, subtree: true });
         sync();
     }
+})();
+
+// Compact everyday controls; preserve the original controls and their listeners.
+(function () {
+    const byId = id => document.getElementById(id);
+    const workspace = byId('studio-workspace');
+    if (!workspace) return;
+    const soundscape = byId('workspace-soundscape');
+    const content = soundscape.querySelector('.section-content');
+    const moments = byId('workspace-moments');
+    content.insertBefore(moments, byId('soundscape-layers'));
+    soundscape.querySelector('.section-heading').hidden = true;
+    moments.querySelector('.section-heading').hidden = true;
+    byId('workspace-narration').querySelector('.section-heading').hidden = true;
+    byId('workspace-output').querySelector('.section-heading').hidden = true;
+
+    // The primary action stands on its own; variation is optional.
+    const secondary = content.querySelector('.transport-secondary');
+    const variation = document.createElement('details');
+    variation.className = 'mix-options';
+    variation.innerHTML = '<summary>More ways to vary your mix</summary>';
+    secondary.before(variation);
+    variation.appendChild(secondary);
+    secondary.prepend(byId('drift-btn'));
+    content.appendChild(variation);
+
+    const configs = [
+        {card:'card-pulse', label:'Pulse', on:()=>byId('pulse-toggle').textContent.trim()==='Pulse Active',
+         set:()=>byId('pulse-toggle').click(), watch:['pulse-toggle']},
+        {card:'card-bells', label:'Bells', on:()=>byId('bell-start').checked || byId('bell-end').checked || byId('bell-interval').value!=='0',
+         set(on){for(const id of ['bell-start','bell-end']){byId(id).checked=on;byId(id).dispatchEvent(new Event('change'));}byId('bell-interval').value='0';byId('bell-interval').dispatchEvent(new Event('change'));}, watch:['bell-start','bell-end','bell-interval']},
+        {card:'card-entrainment', label:'Binaural beats', on:()=>byId('entrain-mode').value!=='off',
+         set(on){byId('entrain-mode').value=on?'binaural':'off';byId('entrain-mode').dispatchEvent(new Event('change'));}, watch:['entrain-mode']}
+    ];
+    for(const config of configs){
+        const details=byId(config.card).closest('details');
+        const group=document.createElement('div');group.className='effect-control';
+        details.before(group);
+        const toggle=document.createElement('button');toggle.type='button';toggle.id=`quick-${config.card}`;toggle.className='effect-toggle';
+        group.append(toggle,details);
+        details.querySelector('summary').innerHTML=`<span>${config.label} settings</span>`;
+        const refresh=()=>{const on=config.on();toggle.textContent=`${config.label} · ${on?'On':'Off'}`;toggle.setAttribute('aria-pressed',String(on));};
+        toggle.addEventListener('click',()=>{config.set(!config.on());refresh();});
+        config.watch.forEach(id=>{byId(id).addEventListener('change',refresh);byId(id).addEventListener('click',()=>setTimeout(refresh,0));});
+        document.addEventListener('studio-mix-change',refresh);
+        refresh();
+    }
+    // Settings can be saved without competing with the audio download.
+    const saved=byId('preset-select').closest('.slot-card');
+    const savedDetails=document.createElement('details');savedDetails.className='saved-mixes';
+    savedDetails.innerHTML='<summary>Save or load a mix</summary>';
+    saved.before(savedDetails);savedDetails.appendChild(saved);
+    byId('studio-exports').appendChild(savedDetails);
+
+    const nav=workspace.querySelector('.workspace-nav');
+    nav.querySelectorAll('a').forEach(a=>a.remove());
+    const download=document.createElement('button');download.type='button';download.className='quick-download';download.id='quick-download';
+    download.addEventListener('click',()=>{byId('workspace-output').scrollIntoView({behavior:'smooth',block:'start'});byId('render-btn').click();});
+    nav.appendChild(download);
+    const voiceLink=document.createElement('a');voiceLink.href='#workspace-narration';voiceLink.textContent='Add voice';nav.appendChild(voiceLink);
+    const outputLink=document.createElement('a');outputLink.href='#workspace-output';outputLink.textContent='Download options';nav.appendChild(outputLink);
+    const render=byId('render-btn');
+    const syncDownload=()=>{download.textContent=byId('render-btn-text').textContent;download.disabled=render.disabled;};
+    new MutationObserver(syncDownload).observe(render,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['disabled']});syncDownload();
+    byId('render-progress').setAttribute('role','status');
 })();
