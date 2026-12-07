@@ -529,6 +529,7 @@
                         <span>Length</span>
                         <select id="render-length">
                             <option value="60">1 minute (preview)</option>
+                            <option value="voice">Fit voice + fades</option>
                             <option value="300">5 minutes</option>
                             <option value="600" selected>10 minutes</option>
                             <option value="1200">20 minutes</option>
@@ -556,6 +557,7 @@
                     </div>
                 </div>
 
+                <p id="render-summary" class="export-summary"></p>
                 <label class="field-toggle">
                     <span>Balance overall volume</span>
                     <input id="render-normalize" type="checkbox" checked class="accent-emerald-500 w-4 h-4">
@@ -565,7 +567,8 @@
                     <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z"/></svg>
                     <span id="render-btn-text">Download free 60-second preview</span>
                 </button>
-                <div id="render-progress" class="text-[10px] text-stone-500 text-center min-h-[14px]"></div>
+                <div id="render-progress" class="export-status" role="status" aria-live="polite"></div>
+                <a id="render-save" class="export-save" hidden>Save audio file again</a>
             </div>
 
             <!-- Preset Panel -->
@@ -618,6 +621,7 @@
     <!-- Background Forest Ambient Grid -->
     <div class="page-texture pointer-events-none" aria-hidden="true"></div>
 
+    <script src="audio-export.js"></script>
     <script>
         // WEB AUDIO CONTEXT ENGINE
         let audioCtx = null;
@@ -1743,164 +1747,131 @@
                 duckBus.gain.linearRampToValueAtTime(1, vEnd);
             }
 
-            return await ctx.startRendering();
-        }
-
-        // Peak-normalize an AudioBuffer in place to a target dBFS ceiling.
-        function normalizeBuffer(buffer, targetDb = -1) {
-            let peak = 0;
-            for (let c = 0; c < buffer.numberOfChannels; c++) {
-                const d = buffer.getChannelData(c);
-                for (let i = 0; i < d.length; i++) {
-                    const a = Math.abs(d[i]);
-                    if (a > peak) peak = a;
-                }
-            }
-            if (peak === 0) return;
-            const targetLin = Math.pow(10, targetDb / 20);
-            const gain = targetLin / peak;
-            if (gain >= 1 && gain < 1.0001) return; // already at/over ceiling, leave it
-            for (let c = 0; c < buffer.numberOfChannels; c++) {
-                const d = buffer.getChannelData(c);
-                for (let i = 0; i < d.length; i++) d[i] *= gain;
+            const report = () => opts.onProgress?.(Math.min(0.99, ctx.currentTime / duration));
+            const progressTimer = setInterval(report, 500);
+            try {
+                const result = await ctx.startRendering();
+                opts.onProgress?.(1);
+                return result;
+            } finally {
+                clearInterval(progressTimer);
             }
         }
 
-        // Encode an AudioBuffer to a 16-bit PCM WAV Blob.
-        function audioBufferToWav(buffer) {
-            const numCh = buffer.numberOfChannels;
-            const sr = buffer.sampleRate;
-            const len = buffer.length;
-            const bytesPerSample = 2;
-            const blockAlign = numCh * bytesPerSample;
-            const dataSize = len * blockAlign;
-            const ab = new ArrayBuffer(44 + dataSize);
-            const view = new DataView(ab);
-            const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
-
-            writeStr(0, 'RIFF');
-            view.setUint32(4, 36 + dataSize, true);
-            writeStr(8, 'WAVE');
-            writeStr(12, 'fmt ');
-            view.setUint32(16, 16, true);
-            view.setUint16(20, 1, true);          // PCM
-            view.setUint16(22, numCh, true);
-            view.setUint32(24, sr, true);
-            view.setUint32(28, sr * blockAlign, true);
-            view.setUint16(32, blockAlign, true);
-            view.setUint16(34, 16, true);
-            writeStr(36, 'data');
-            view.setUint32(40, dataSize, true);
-
-            const chans = [];
-            for (let c = 0; c < numCh; c++) chans.push(buffer.getChannelData(c));
-            let off = 44;
-            for (let i = 0; i < len; i++) {
-                for (let c = 0; c < numCh; c++) {
-                    let s = Math.max(-1, Math.min(1, chans[c][i]));
-                    s = s < 0 ? s * 0x8000 : s * 0x7FFF;
-                    view.setInt16(off, s, true);
-                    off += 2;
-                }
-            }
-            return new Blob([ab], { type: 'audio/wav' });
-        }
-
-        // Lazy-load the lamejs MP3 encoder only when first needed.
-        let lamePromise = null;
-        function loadLame() {
-            if (lamePromise) return lamePromise;
-            lamePromise = new Promise((resolve, reject) => {
-                const s = document.createElement('script');
-                s.src = 'https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js';
-                s.onload = () => resolve(window.lamejs);
-                s.onerror = () => reject(new Error('Could not load MP3 encoder (offline?). Use WAV instead.'));
-                document.head.appendChild(s);
-            });
-            return lamePromise;
-        }
-
-        async function audioBufferToMp3(buffer, onProgress) {
-            const lame = await loadLame();
-            const numCh = Math.min(2, buffer.numberOfChannels);
-            const sr = buffer.sampleRate;
-            const enc = new lame.Mp3Encoder(numCh, sr, 320);
-            const left = buffer.getChannelData(0);
-            const right = numCh > 1 ? buffer.getChannelData(1) : left;
-
-            const toInt16 = (f) => { const o = new Int16Array(f.length); for (let i = 0; i < f.length; i++) { const s = Math.max(-1, Math.min(1, f[i])); o[i] = s < 0 ? s * 0x8000 : s * 0x7FFF; } return o; };
-            const l16 = toInt16(left);
-            const r16 = toInt16(right);
-
-            const block = 1152;
-            const parts = [];
-            for (let i = 0; i < l16.length; i += block) {
-                const lc = l16.subarray(i, i + block);
-                const rc = r16.subarray(i, i + block);
-                const buf = numCh > 1 ? enc.encodeBuffer(lc, rc) : enc.encodeBuffer(lc);
-                if (buf.length) parts.push(new Int8Array(buf));
-                if (onProgress && (i % (block * 200) === 0)) {
-                    onProgress(i / l16.length);
-                    await new Promise(r => setTimeout(r, 0)); // yield so UI updates
-                }
-            }
-            const end = enc.flush();
-            if (end.length) parts.push(new Int8Array(end));
-            return new Blob(parts, { type: 'audio/mp3' });
-        }
+        const { formatDuration, exportPlan, normalizeBuffer, audioBufferToWav, audioBufferToMp3 } = AudioExport;
+        const loadLame = AudioExport.createMp3Loader(document, () => window.lamejs);
 
         function downloadBlob(blob, filename) {
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
-            a.href = url; a.download = filename; a.click();
-            setTimeout(() => URL.revokeObjectURL(url), 4000);
+            a.href = url; a.download = filename;
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 60000);
         }
 
         const renderBtn = document.getElementById('render-btn');
         const renderBtnText = document.getElementById('render-btn-text');
         const renderProgress = document.getElementById('render-progress');
+        const renderSummary = document.getElementById('render-summary');
+        const renderSave = document.getElementById('render-save');
+        let exportUrl = null;
+        function clearExportFile() {
+            if (exportUrl) URL.revokeObjectURL(exportUrl);
+            exportUrl = null;
+            renderSave.hidden = true;
+            renderSave.removeAttribute('href');
+        }
+        window.addEventListener('pagehide', clearExportFile);
+
+        function currentExportPlan() {
+            return exportPlan({
+                length: document.getElementById('render-length').value,
+                voiceDuration: voiceBuffer?.duration || 0,
+                fadeIn: document.getElementById('render-fadein').value,
+                fadeOut: document.getElementById('render-fadeout').value,
+                licensed: isLicensed
+            });
+        }
+        function updateExportSummary() {
+            try {
+                const plan = currentExportPlan();
+                const format = document.getElementById('render-format').value.toUpperCase();
+                renderSummary.textContent = `Export: ${formatDuration(plan.duration)} · ${format}`
+                    + (format === 'WAV' ? ` · about ${plan.wavMB.toFixed(1)} MB` : '')
+                    + (plan.voiceClipped ? ` · The voice will be cut short. Choose Fit voice + fades${plan.preview ? ' with the full version' : ''} to include it all.` : '')
+                    + (plan.preview ? ' · Free preview: up to 60 seconds.' : '');
+            } catch (error) { renderSummary.textContent = error.message; }
+        }
+        ['render-length', 'render-format', 'render-fadein', 'render-fadeout'].forEach(id => {
+            document.getElementById(id).addEventListener('input', updateExportSummary);
+            document.getElementById(id).addEventListener('change', updateExportSummary);
+        });
+        document.addEventListener('studio-mix-change', updateExportSummary);
 
         renderBtn.addEventListener('click', async () => {
-            let duration = parseInt(document.getElementById('render-length').value, 10);
-            if (!isLicensed && duration > 60) {
-                duration = 60;
-                logMsg('Free version: exports are capped at 60s. Unlock the full version for any-length, royalty-free renders.', true);
-            }
+            if (renderBtn.disabled) return;
+            let plan;
+            try { plan = currentExportPlan(); }
+            catch (error) { renderProgress.textContent = error.message; return; }
+            const { duration, fadeIn, fadeOut } = plan;
             const format = document.getElementById('render-format').value;
-            const fadeIn = Math.max(0, parseFloat(document.getElementById('render-fadein').value) || 0);
-            const fadeOut = Math.max(0, parseFloat(document.getElementById('render-fadeout').value) || 0);
             const normalize = document.getElementById('render-normalize').checked;
-
+            const started = performance.now();
+            let stage = 'Preparing audio';
+            let progress = null;
+            const paint = () => {
+                const pct = progress === null ? '' : ` ${Math.floor(progress * 100)}%`;
+                renderBtnText.textContent = stage + pct;
+                const elapsed = Math.floor((performance.now() - started) / 1000);
+                renderProgress.textContent = `${stage}${pct} · ${formatDuration(duration)} export · ${elapsed}s elapsed. Keep this tab open.`
+                    + (elapsed >= 20 ? ' Longer mixes can take a few minutes on this device.' : '');
+            };
+            const setStage = (label, value = null) => { stage = label; progress = value; paint(); };
             renderBtn.disabled = true;
-            const loadedSlots = slots.filter(s => s.audioBuffer).length;
-            renderProgress.textContent = `Rendering ${Math.round(duration/60)} min (${loadedSlots} sample layer${loadedSlots===1?'':'s'} + pad)...`;
-            renderBtnText.textContent = 'Preparing audio...';
+            clearExportFile();
+            updateExportSummary();
+            paint();
+            const statusTimer = setInterval(paint, 1000);
             logMsg(`Offline render started: ${duration}s, fades ${fadeIn}/${fadeOut}s, drift ${isDrifting ? 'on' : 'off'}.`);
 
             try {
-                await new Promise(r => setTimeout(r, 50)); // let UI paint
-                const buffer = await renderOffline({ duration, fadeIn, fadeOut, useDrift: isDrifting });
-                if (normalize) { renderProgress.textContent = 'Normalizing levels...'; normalizeBuffer(buffer, -1); }
-
-                const stamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
-                let blob, filename;
+                // Load before rendering so a connection problem fails quickly, without wasting the render.
+                let lame;
                 if (format === 'mp3') {
-                    renderProgress.textContent = 'Encoding MP3 (320 kbps)...';
-                    blob = await audioBufferToMp3(buffer, p => { renderProgress.textContent = `Encoding MP3... ${Math.round(p*100)}%`; });
-                    filename = `Ambient_Studio_${stamp}.mp3`;
-                } else {
-                    renderProgress.textContent = 'Writing WAV file...';
-                    blob = audioBufferToWav(buffer);
-                    filename = `Ambient_Studio_${stamp}.wav`;
+                    setStage('Loading MP3 encoder');
+                    lame = await loadLame();
                 }
-                downloadBlob(blob, filename);
-                const mb = (blob.size / 1048576).toFixed(1);
-                renderProgress.textContent = `Done — ${filename} (${mb} MB)`;
-                logMsg(`Render complete: ${filename} (${mb} MB).`);
-            } catch (e) {
-                renderProgress.textContent = 'Render failed: ' + e.message;
-                logMsg('Render error: ' + e.message, true);
+                setStage('Rendering audio', 0);
+                await new Promise(resolve => setTimeout(resolve, 50));
+                const buffer = await renderOffline({ duration, fadeIn, fadeOut, useDrift: isDrifting,
+                    onProgress: p => setStage('Rendering audio', p) });
+                if (normalize) {
+                    setStage('Balancing volume', 0);
+                    await normalizeBuffer(buffer, -1, p => setStage('Balancing volume', p));
+                }
+                const stamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
+                let blob;
+                if (format === 'mp3') {
+                    setStage('Encoding MP3', 0);
+                    blob = await audioBufferToMp3(buffer, lame, p => setStage('Encoding MP3', p));
+                } else {
+                    setStage('Writing WAV', 0);
+                    blob = await audioBufferToWav(buffer, p => setStage('Writing WAV', p));
+                }
+                const filename = `Ambient_Studio_${stamp}.${format === 'mp3' ? 'mp3' : 'wav'}`;
+                exportUrl = URL.createObjectURL(blob);
+                renderSave.href = exportUrl;
+                renderSave.download = filename;
+                renderSave.textContent = `Save ${format.toUpperCase()} again (${(blob.size / 1048576).toFixed(1)} MB)`;
+                renderSave.hidden = false;
+                renderSave.click();
+                renderProgress.textContent = `Audio ready · ${formatDuration(duration)}. If the download did not start, use “Save ${format.toUpperCase()} again” below.`;
+                logMsg(`Render complete: ${filename} (${(blob.size / 1048576).toFixed(1)} MB).`);
+            } catch (error) {
+                renderProgress.textContent = 'Export failed: ' + error.message + ' You can retry using Download audio.';
+                logMsg('Render error: ' + error.message, true);
             } finally {
+                clearInterval(statusTimer);
                 renderBtn.disabled = false;
                 renderBtnText.textContent = isLicensed ? 'Download audio' : 'Download free 60-second preview';
             }
@@ -2495,13 +2466,14 @@
         const renderLengthSelect = document.getElementById('render-length');
 
         function applyLicenseState() {
-            renderBtnText.textContent = isLicensed ? 'Download audio' : 'Download free 60-second preview';
+            if (!renderBtn.disabled) renderBtnText.textContent = isLicensed ? 'Download audio' : 'Download free 60-second preview';
             document.dispatchEvent(new Event('studio-license-change'));
             // Lock every export length except 60s when unlicensed
             Array.from(renderLengthSelect.options).forEach(opt => {
                 if (opt.value !== '60') opt.disabled = !isLicensed;
             });
             if (!isLicensed && renderLengthSelect.value !== '60') renderLengthSelect.value = '60';
+            updateExportSummary();
 
             if (isLicensed) {
                 licenseStatus.textContent = '✓ Full version unlocked — export any length, royalty-free';
@@ -2648,6 +2620,7 @@
             reader.onload = (ev) => {
                 audioCtx.decodeAudioData(ev.target.result, (buffer) => {
                     voiceBuffer = buffer;
+                    updateExportSummary();
                     voicePlayBtn.disabled = false;
                     voiceStatus.textContent = `${file.name} · ${buffer.duration.toFixed(1)}s`;
                     logMsg(`Voice-over loaded: "${file.name}" (${buffer.duration.toFixed(1)}s)`);
