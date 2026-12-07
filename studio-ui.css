@@ -905,3 +905,11 @@ button:focus-visible, summary:focus-visible, a:focus-visible { outline: 2px soli
     #soundscape-layers > .slot-card { padding: 12px; }
     #soundscape-layers > .slot-card > div { margin-top: 6px; }
 }
+
+/* Export status stays visible beside the sticky download controls. */
+.workspace-nav { flex-wrap: wrap; }
+.quick-export-status { flex: 1 0 100%; min-width: 0; padding: 2px 8px; font-size: 12px; line-height: 1.5; color: var(--ink); overflow-wrap: anywhere; }
+.quick-export-status a { display: inline-block; text-decoration: underline; }
+.export-summary, .export-status { font-size: 13px; line-height: 1.5; color: var(--ink); }
+.export-save { text-decoration: underline; }
+[hidden].export-save, .quick-export-status a[hidden] { display: none; }

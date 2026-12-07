@@ -299,5 +299,22 @@
     const render=byId('render-btn');
     const syncDownload=()=>{download.textContent=byId('render-btn-text').textContent;download.disabled=render.disabled;};
     new MutationObserver(syncDownload).observe(render,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['disabled']});syncDownload();
-    byId('render-progress').setAttribute('role','status');
+    // Keep duration and live progress beside the button the customer clicked.
+    const quickStatus=document.createElement('div');quickStatus.className='quick-export-status';
+    const quickSummary=document.createElement('div');
+    const quickProgress=document.createElement('div');quickProgress.setAttribute('role','status');
+    const quickSave=document.createElement('a');quickSave.hidden=true;
+    quickStatus.append(quickSummary,quickProgress,quickSave);nav.appendChild(quickStatus);
+    const syncStatus=()=>{
+        quickSummary.textContent=byId('render-summary').textContent;
+        quickProgress.textContent=byId('render-progress').textContent;
+        const save=byId('render-save');
+        quickSave.hidden=save.hidden;
+        if(save.hidden){quickSave.removeAttribute('href');}
+        else{quickSave.href=save.href;quickSave.download=save.download;quickSave.textContent=save.textContent;}
+    };
+    ['render-summary','render-progress','render-save'].forEach(id=>{
+        new MutationObserver(syncStatus).observe(byId(id),{subtree:true,childList:true,characterData:true,attributes:true});
+    });
+    syncStatus();
 })();

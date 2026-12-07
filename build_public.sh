@@ -14,6 +14,7 @@ rm -rf public
 mkdir -p public
 
 cp index.html        public/
+cp audio-export.js   public/
 cp studio-ui.css     public/
 cp studio-ui.js      public/
 cp session-presets.js public/
